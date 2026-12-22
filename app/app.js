@@ -772,12 +772,39 @@ async function sincroniza(quieto) {
   } catch (e) { for (const c of S.contas.l) { delete c._i; delete c._t; delete c._pj; } if (!quieto) toast(e?.msg || errB(e)); }
   sinc = ''; if (!$('#dlg').open && document.activeElement?.id !== 'perg') render();
 }
+// Pede ao banco para buscar novidades agora (só no app; a versão web é só leitura).
+async function forcaBancos() {
+  if (sinc || !mcp || (NAT && !NAT.temChave())) return;
+  let cx; try { cx = await chama('list_connections'); } catch (e) { toast(e?.msg || errB(e)); return; }
+  const its = (Array.isArray(cx.connections) ? cx.connections : []).filter(c => UUID(String(c.id)));
+  if (!its.length) { toast('Ainda não há banco para atualizar.'); return; }
+  sinc = 'Pedindo ao banco…'; render();
+  let pediu = 0; for (const it of its) { try { await chama('atualiza_banco', {itemId: it.id}); pediu++; } catch {} }
+  if (!pediu) { sinc = ''; render(); toast('Não consegui pedir ao banco agora. Tente de novo em instantes.'); return; }
+  toast('Pedi a atualização. Pode levar alguns minutos, e o banco pode pedir um código no app dele.');
+  const fim = Date.now() + 78000; let mfa = false, erro = false;
+  while (Date.now() < fim) {
+    await new Promise(r => setTimeout(r, 6000));
+    if (document.hidden) continue;
+    let c2; try { c2 = await chama('list_connections'); } catch { continue; }
+    const cs = Array.isArray(c2.connections) ? c2.connections : [];
+    if (cs.some(c => c.status === 'WAITING_USER_INPUT')) { mfa = true; break; }
+    if (cs.some(c => ['LOGIN_ERROR', 'OUTDATED', 'MERGE_ERROR'].includes(c.status))) { erro = true; break; }
+    if (cs.length && cs.every(c => c.status !== 'UPDATING')) break;
+    sinc = 'O banco está respondendo…'; render();
+  }
+  sinc = '';
+  if (mfa) { render(); toast('Um banco pediu um código. Abra o app do banco ou o Meu Pluggy, confirme e volte aqui.'); return; }
+  if (erro) { render(); toast('Um banco precisa ser reconectado no Meu Pluggy. Veja o aviso acima.'); await sincroniza(true); return; }
+  await sincroniza();
+}
 function bancosH() {
   const l = S.contas.l.filter(c => c.pl), h = S.perfil.sinc ? new Date(S.perfil.sinc) : null;
   return `<h2>Bancos conectados</h2>${l.length ? l.map(c => `<div class="br"><span><b>${esc(c.nome)}</b> <select data-tit="${c.id}" aria-label="De quem é ${esc(c.nome)}" style="min-height:36px;padding:3px 8px"><option value="pf">CPF</option><option value="pj" ${c.tit === 'pj' ? 'selected' : ''}>CNPJ</option></select> <small>${!c.at ? 'desconectado, histórico guardado' : c.card ? 'fatura em aberto' + (c.lim ? ', limite de ' + br(c.lim) : '') : 'saldo'}</small></span><b>${br(c.saldo)}</b>${c.card && c.lim ? `<div class="bar am"><i style="width:${Math.min(100, Math.max(0, c.saldo / c.lim * 100))}%"></i></div>` : ''}</div>`).join('') : '<p>Autorize o banco uma vez no Meu Pluggy. Depois o app puxa saldo, extrato, cartão e investimentos sozinho, só para leitura.</p>'}
   ${bancoPend.length ? `<div class="av am"><div><p><b>Banco sem aparecer?</b></p>${bancoPend.map(b => `<p>${esc(b.nome)}: ${esc(statusBanco(b.status))}.</p>`).join('')}<p class="mut">Abra o Meu Pluggy, termine a conexão desse banco (às vezes pede um código do app do banco) e volte aqui para Atualizar.</p></div></div>` : ''}
   <p class="mut" id="sinc" role="status">${sinc ? esc(sinc) : h ? `App atualizado em ${h.toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}. Ele se atualiza sozinho quando você abre. A Pluggy busca novidades no banco cerca de uma vez por dia.` : ''}</p>
-  <div class="row"><button class="b" data-a="sinc" ${sinc || !mcp || NAT && !NAT.temChave() ? 'disabled' : ''}>${l.length ? 'Atualizar bancos' : 'Puxar meus bancos'}</button><a class="b s" href="https://meu.pluggy.ai">${NAT ? 'Abrir Meu Pluggy' : 'Conectar mais bancos'}</a>${NAT ? `<button class="b ${NAT.temChave() ? 'x' : ''}" data-a="chaves">${NAT.temChave() ? 'Trocar chaves' : 'Ligar meus bancos'}</button>${NAT.temChave() ? '<button class="b s" data-a="maisB">Adicionar outro banco</button>' : ''}` : ''}</div>${mcp ? '' : '<p class="mut" style="margin-top:8px">Os bancos ligam quando o app é aberto pelo Claude, com o conector Pluggy Passport ativo.</p>'}
+  <div class="row"><button class="b" data-a="sinc" ${sinc || !mcp || NAT && !NAT.temChave() ? 'disabled' : ''}>${l.length ? 'Atualizar bancos' : 'Puxar meus bancos'}</button>${NAT && l.length ? `<button class="b s" data-a="forcab" ${sinc || !NAT.temChave() ? 'disabled' : ''}>Puxar agora do banco</button>` : ''}<a class="b s" href="https://meu.pluggy.ai">${NAT ? 'Abrir Meu Pluggy' : 'Conectar mais bancos'}</a>${NAT ? `<button class="b ${NAT.temChave() ? 'x' : ''}" data-a="chaves">${NAT.temChave() ? 'Trocar chaves' : 'Ligar meus bancos'}</button>${NAT.temChave() ? '<button class="b s" data-a="maisB">Adicionar outro banco</button>' : ''}` : ''}</div>${mcp ? '' : '<p class="mut" style="margin-top:8px">Os bancos ligam quando o app é aberto pelo Claude, com o conector Pluggy Passport ativo.</p>'}
+  ${NAT && l.length ? `<p class="mut" style="margin-top:8px"><b>Atualizar bancos</b> relê o que a Pluggy já trouxe. <b>Puxar agora do banco</b> pede uma busca nova no banco na hora (leva alguns minutos e o banco pode pedir um código). <button class="b s" data-a="forcaAuto" aria-pressed="${ABRE.on('forcaauto')}" style="margin-top:6px">Puxar do banco sozinho: ${ABRE.on('forcaauto') ? 'ligado' : 'desligado'}</button></p>` : ''}
   <p class="mut" style="margin-top:10px">No plano grátis cabem 5 conexões, somando CPF e CNPJ. Para as outras contas, importe o arquivo logo abaixo.</p>`;
 }
 
@@ -931,7 +958,7 @@ document.addEventListener('click', e => {
     chaves: () => abre(`<h2>Ligar meus bancos</h2><p>Faz uma vez só. Use a sua própria conta na Pluggy e só bancos no seu nome ou do seu CNPJ. Seus dados vão da Pluggy direto para este celular.</p><ol class="lig"><li><b>Autorize seus bancos</b><p>Crie sua conta no Meu Pluggy, com seu e-mail. Toque em Conectar Minha Conta e escolha o banco. É grátis para uso pessoal.</p><a class="b s" href="https://meu.pluggy.ai">Abrir Meu Pluggy</a></li><li><b>Copie os códigos</b><p>Lá mesmo, abra Acesso à API, habilite e marque os bancos. Copie um código, volte e toque em Colar.</p>${COLA('i', 'Client ID', 0, chavesD.i)}${COLA('s', 'Client Secret', 1, chavesD.s)}</li><li><b>Copie o Item ID de cada banco</b><p>Pode colar um de cada vez. Eles vão se somando.</p>${COLAT()}</li></ol><small>As chaves são só de leitura e ficam trancadas neste celular. Não mande para ninguém.</small><label class="row" style="flex-wrap:nowrap"><input type="checkbox" name="ok" required style="flex:none;width:24px;min-height:24px"><span>Li a <a href="https://contrilho.github.io/privacidade.html" target="_blank" rel="noopener">política de privacidade</a> e autorizo o app a ler esses bancos neste celular.</span></label>`, f => { const its = f.t.match(IDS); if (!its) { toast('Falta o Item ID de pelo menos um banco'); return false; } if (!NAT.gravaChave(f.i.trim(), f.s.trim(), [...new Set(its)])) { toast('Não consegui trancar as chaves'); return false; } chavesD = {}; setTimeout(() => sincroniza(), 100); }),
     maisB: () => abre(`<h2>Adicionar outro banco</h2><ol class="lig"><li><b>Autorize o banco</b><p>No Meu Pluggy, toque em Conectar Minha Conta. Depois marque o banco novo em Acesso à API.</p><a class="b s" href="https://meu.pluggy.ai">Abrir Meu Pluggy</a></li><li><b>Copie o Item ID dele</b>${COLAT()}</li></ol>`, f => { const its = f.t.match(IDS); if (!its) { toast('Cole o Item ID do banco'); return false; } if (!NAT.mais([...new Set(its)])) { toast('Não consegui guardar. Use Trocar chaves.'); return false; } chavesD = {}; setTimeout(() => sincroniza(), 100); }),
     tiraChave: () => { NAT.apagaChave(); render(); toast('Chaves apagadas deste celular'); }, avisoOn: async () => { const ok = await NAT.pedeAviso(); agenda(); render(); toast(ok ? 'Avisos ligados' : 'Libere as notificações do app nas configurações do celular'); }, avisoOff: () => { NAT.desligaAviso(); render(); toast('Avisos desligados'); }, avisoT: () => NAT.testaAviso(), trava: () => { NAT.trava(!NAT.travado()); render(); }, manda: () => NAT.mandaApp(), atualiza: async () => { if (!NAT || NAT.ios) return location.reload(); if (baixando) return; baixando = true; render(); try { if (!await procuraNova()) toast('Você já está na versão mais nova'); else { const r = await NAT.atualiza(); toast(r.erro === 'falso' ? 'O arquivo não é o original. Não instalei.' : r.erro ? 'Não consegui baixar. Confira a internet.' : 'Baixado. Toque em Instalar.'); } } catch { toast('Não consegui procurar agora. Tente mais tarde.'); } baixando = false; render(); }, cobra: () => { S.perfil.cobra = S.perfil.cobra === false; salvar('perfil'); agenda(); render(); }, abSom: () => { ABRE.poe('som', !ABRE.on('som')); render(); }, abVerso: () => { ABRE.poe('verso', !ABRE.on('verso')); render(); }, fixa: () => { if (!NAT.fixa()) toast('Segure o ícone na lista de aplicativos e arraste para a tela inicial'); },
-    sinc: () => sincroniza(), 
+    sinc: () => sincroniza(), forcab: () => forcaBancos(), forcaAuto: () => { ABRE.poe('forcaauto', !ABRE.on('forcaauto')); render(); toast(ABRE.on('forcaauto') ? 'Vou puxar do banco sozinho, no máximo uma vez por dia.' : 'Parei de puxar sozinho. Use o botão quando quiser.'); },
     fecha: () => $('#dlg').close(), arq: () => $('#arq').click(), rev: () => { filtro.rev = !filtro.rev; render(); },
     ok: () => { const t = acha(d.i); t.r = 0; sv(t); render(); },
     del: () => { const t = acha(d.i), m = t.d.slice(0, 7); if (b.dataset.c) { S.tx[m] = S.tx[m].filter(o => o !== t); salvar('tx-' + m); render(); } else { b.dataset.c = 1; b.textContent = 'Apagar mesmo?'; } },
@@ -988,6 +1015,9 @@ async function tenta() {
   if (NAT) { buscaLeitor(); agenda(); }
   if (NAT && n - ultTb > 216e5) procuraTrib();
   if (mcp && S.perfil.banco && n - ultT > 6e5 && (S.perfil.v !== 4 || n - new Date(S.perfil.sinc || 0) > 36e5)) { ultT = n; await sincroniza(true); }
+  // Sempre atualizado: no app, pede ao banco uma busca nova no máximo uma vez por dia, sem travar a tela nem cutucar banco com problema.
+  if (NAT && NAT.temChave() && mcp && S.perfil.banco && ABRE.on('forcaauto') && n - (+new Date(S.perfil.forcado || 0)) > 72e6) { S.perfil.forcado = new Date().toISOString(); salvar('perfil');
+    (async () => { try { const cx = await chama('list_connections'); for (const it of (Array.isArray(cx.connections) ? cx.connections : [])) if (UUID(String(it.id)) && !['WAITING_USER_INPUT', 'LOGIN_ERROR', 'OUTDATED', 'MERGE_ERROR'].includes(it.status)) { try { await chama('atualiza_banco', {itemId: it.id}); } catch {} } } catch {} })(); }
   if ((busca || NAT) && (S.perfil.auto || NAT) && S.mercado.data !== hoje() && n - ultM > 36e5) { ultM = n; await mercado(true); }
 }
 document.addEventListener('visibilitychange', () => { tenta(); setTimeout(olhaCopia, 500); }); addEventListener('focus', () => { tenta(); setTimeout(olhaCopia, 300); }); setInterval(tenta, 3e5);

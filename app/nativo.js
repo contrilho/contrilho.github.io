@@ -5,6 +5,7 @@ window.__volta = (i, v) => { const f = esp[i]; delete esp[i]; f?.(v); };
 const pede = (f, id = ++n) => new Promise(r => { esp[id] = r; f(id); });
 const json = s => { let j; try { j = JSON.parse(s); } catch { throw {code: 'formato'}; } if (j?.erro) throw {code: {401: 'chave', 403: 'chave', 400: 'chave', 429: 'rate_limited'}[j.erro] || 'rede'}; return j; };
 const pl = c => pede(i => P.pluggy(i, c)).then(json);
+const forca = item => pede(i => P.forcar(i, item)).then(json);
 const lista = s => Array.isArray(s?.results) ? s.results : (() => { throw {code: 'formato'}; })();
 const bruto = P.ler(); if (bruto === 'erro') window.__erroCofre = true;
 /* Conta do app: existe só neste celular. A senha vira a chave que tranca os dados; ela mesma nunca é guardada. */
@@ -74,7 +75,8 @@ const F = {
   list_connections: async () => { feito = 0; await carrega(); return {connections: Object.keys(itens).map(k => ({id: itens[k].id || k, institution: nome(k), pj: !!info[k]?.pj, status: itens[k].status, contas: (contas[k] || []).length, lastUpdatedAt: itens[k].lastUpdatedAt}))}; },
   get_balances: async () => { await carrega(); const o = []; for (const i in itens) for (const {taxNumber, owner, number, ...c} of contas[i] || []) o.push({...c, pj: !!info[i]?.pj, itemId: i, institution: nome(i), automaticallyInvestedBalance: c.bankData?.automaticallyInvestedBalance, creditLimit: c.creditData?.creditLimit}); return {accounts: o}; },
   get_investments: async () => { await carrega(); const o = []; for (const i in itens) for (const v of lista(await pl('/investments?itemId=' + i + '&pageSize=500'))) o.push({...v, itemId: i, institution: nome(i)}); return {investments: o}; },
-  search_transactions: async q => { const x = await pl('/v2/transactions?' + new URLSearchParams({accountId: q.accountId, dateFrom: q.from, ...(q.cursor ? {after: q.cursor} : {})})); return {transactions: lista(x), nextCursor: x.next ? new URLSearchParams(x.next.replace(/^[^?]*\?/, '')).get('after') : null}; }};
+  search_transactions: async q => { const x = await pl('/v2/transactions?' + new URLSearchParams({accountId: q.accountId, dateFrom: q.from, ...(q.cursor ? {after: q.cursor} : {})})); return {transactions: lista(x), nextCursor: x.next ? new URLSearchParams(x.next.replace(/^[^?]*\?/, '')).get('after') : null}; },
+  atualiza_banco: async q => { if (!P.forcar) throw {code: 'rede'}; const r = await forca(String(q.itemId)); feito = 0; return {itemId: q.itemId, status: (r && r.status) || 'UPDATING'}; }};
 const db = {collection: () => ({get: async () => { if (window.__erroCofre) throw 0; return {docs: Object.entries(D).map(([id, v]) => ({id, data: () => v})), metadata: {fromCache: false}}; }, doc: k => ({set: v => { D[k] = v; return grava(); }, delete: () => { delete D[k]; return grava(); }})})};
 const U = {db, user: {id: async () => 'eu'}, mcp: {callTool: async (s, f, q) => ({payload: await F[f](q || {})})}, downloads: {save: ({filename, data}) => pede(() => P.salvar(filename, data), -2).then(ok => { if (!ok) throw 0; })}};
 window.claude = {use: async k => U[k] || null};

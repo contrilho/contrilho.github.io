@@ -1,7 +1,7 @@
 {
- "v": 23,
- "nome": "3.10",
- "texto": "Banco que não aparece: agora cada banco é independente e o app mostra o status de cada um (ex.: Sicoob esperando código no Meu Pluggy).",
- "arquivo": "Contrilho-3.10.apk",
- "sha": "112cc9b3eeabc488bdfc5901c47243146aed118f833c3538c1c3207f1e25cbf2"
+ "v": 24,
+ "nome": "3.11",
+ "texto": "Puxar agora do banco: um botão pede uma busca nova no banco na hora, e o app pode puxar sozinho uma vez por dia. Antes ele só relia o que a Pluggy já tinha.",
+ "arquivo": "Contrilho-3.11.apk",
+ "sha": "3fabd9ce7045d635a6e338bea6f9b177c29da8bdd1f0859aae6ff51f3ed8759f"
 }
