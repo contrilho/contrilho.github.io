@@ -53,7 +53,7 @@ if (!window.__erroCofre && (tem || LS.l('ct-aceite') !== POL)) window.__entrada 
   tem ? entra() : aceite(conta);
 });
 /* Com senha, tranca sozinho depois de 5 minutos fora. */
-{ let saiu = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) saiu = Date.now(); else if (ch && saiu && Date.now() - saiu > 3e5) location.reload(); }); }
+{ let saiu = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { saiu = Date.now(); return; } const oc = document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName || ''); if (oc) { saiu = Date.now(); return; } if (ch && saiu && Date.now() - saiu > 3e5) location.reload(); }); }
 const itens = {}; let feito = 0;
 async function carrega() { if (Date.now() - feito < 6e4) return; for (const k in itens) delete itens[k]; for (const i of JSON.parse(P.itens())) { itens[i] = await pl('/items/' + i); await le(i); } feito = Date.now(); }
 // O item do Meu Pluggy pode chegar sem o nome do banco: descubro pela própria conta. Do CPF ou CNPJ só fica "é empresa ou não".

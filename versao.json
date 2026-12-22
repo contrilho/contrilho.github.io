@@ -1,7 +1,7 @@
 {
- "v": 21,
- "nome": "3.8",
- "texto": "Boletos mais simples: copie o código no banco e o app reconhece.",
- "arquivo": "Contrilho-3.8.apk",
- "sha": "1d84fcc821e8ecc7c3ffe1d0661e58c6696d3bfe382ec05377da989bedac8d7f"
+ "v": 22,
+ "nome": "3.9",
+ "texto": "Correção: vincular bancos ficou estável. O app não fecha ao voltar do Meu Pluggy e guarda o que você já colou.",
+ "arquivo": "Contrilho-3.9.apk",
+ "sha": "a7c5ddd692fdccb804f4de3cc5a562c66ec3ce2e59ec51102abc2e27688a6b51"
 }
