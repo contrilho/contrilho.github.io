@@ -1,7 +1,7 @@
 {
- "v": 25,
- "nome": "3.12",
- "texto": "CPF e CNPJ separados: ao entrar você escolhe ver tudo, só CPF ou só CNPJ, e o app fica enxuto no lado escolhido (dá pra trocar na tela inicial). Fica lembrado.",
- "arquivo": "Contrilho-3.12.apk",
- "sha": "36422fd9e2072dcfb172f21900c4457ed45052228a59f7ccd90d12bba65b16c8"
+ "v": 26,
+ "nome": "3.13",
+ "texto": "Foto de perfil: em Meus dados dá para pôr uma foto (fica pequena e só no seu aparelho).",
+ "arquivo": "Contrilho-3.13.apk",
+ "sha": "f51472139152be9d220eb7380adf9c1ef584b728a68eaba8c7d295e91fd22a99"
 }
