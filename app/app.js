@@ -801,25 +801,26 @@ async function forcaBancos() {
   let cx; try { cx = await chama('list_connections'); } catch (e) { toast(e?.msg || errB(e)); return; }
   const its = (Array.isArray(cx.connections) ? cx.connections : []).filter(c => UUID(String(c.id)));
   if (!its.length) { toast('Ainda não há banco para atualizar.'); return; }
+  const antes = {}; for (const it of its) antes[it.id] = it.lastUpdatedAt || '';
   sinc = 'Pedindo ao banco…'; render();
   let pediu = 0; for (const it of its) { try { await chama('atualiza_banco', {itemId: it.id}); pediu++; } catch {} }
   if (!pediu) { sinc = ''; render(); toast('Não consegui pedir ao banco agora. Tente de novo em instantes.'); return; }
-  toast('Pedi a atualização. Pode levar alguns minutos, e o banco pode pedir um código no app dele.');
-  const fim = Date.now() + 78000; let mfa = false, erro = false;
+  toast('Pedi ao banco para buscar agora. Pode levar alguns minutos, e o banco pode pedir um código.');
+  // Espera a sincronização NOVA terminar de verdade: a data de atualização de cada banco precisa avançar.
+  const fim = Date.now() + 150000; let mfa = false, prontos = 0;
   while (Date.now() < fim) {
     await new Promise(r => setTimeout(r, 6000));
     if (document.hidden) continue;
     let c2; try { c2 = await chama('list_connections'); } catch { continue; }
     const cs = Array.isArray(c2.connections) ? c2.connections : [];
     if (cs.some(c => c.status === 'WAITING_USER_INPUT')) { mfa = true; break; }
-    if (cs.some(c => ['LOGIN_ERROR', 'OUTDATED', 'MERGE_ERROR'].includes(c.status))) { erro = true; break; }
-    if (cs.length && cs.every(c => c.status !== 'UPDATING')) break;
-    sinc = 'O banco está respondendo…'; render();
+    prontos = cs.filter(c => (c.id in antes) && c.status !== 'UPDATING' && (c.lastUpdatedAt || '') > antes[c.id]).length;
+    sinc = prontos ? `Atualizando… ${prontos} de ${its.length}` : 'O banco está respondendo…'; render();
+    if (prontos >= its.length) break;
   }
-  sinc = '';
-  if (mfa) { render(); toast('Um banco pediu um código. Abra o app do banco ou o Meu Pluggy, confirme e volte aqui.'); return; }
-  if (erro) { render(); toast('Um banco precisa ser reconectado no Meu Pluggy. Veja o aviso acima.'); await sincroniza(true); return; }
-  await sincroniza();
+  sinc = ''; await sincroniza();
+  if (mfa) toast('Um banco pediu um código. Confirme no app do banco ou no Meu Pluggy e toque em Puxar agora de novo.');
+  else if (!prontos) toast('O banco ainda está respondendo. O pedido ficou feito; em um minuto toque em Atualizar bancos para ver o novo saldo.');
 }
 function bancosH() {
   const l = S.contas.l.filter(c => c.pl && (!LADO() || (c.tit || 'pf') === LADO())), h = S.perfil.sinc ? new Date(S.perfil.sinc) : null;

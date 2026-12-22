@@ -1,7 +1,7 @@
 {
- "v": 27,
- "nome": "3.14",
- "texto": "Entrar com a digital (Android): atalho a mais, pela digital ou rosto, sem digitar a senha toda vez. A chave fica no cofre do Android; a senha e o código de recuperação continuam valendo. Tela de entrada melhorada, com mostrar/ocultar senha.",
- "arquivo": "Contrilho-3.14.apk",
- "sha": "5c51bff89ee49c31446cc867403518fd4291e1d75ef2d7b6940b17adc83d457f"
+ "v": 28,
+ "nome": "3.15",
+ "texto": "Puxar agora do banco mais firme: espera a sincronização nova terminar de verdade antes de reler, mostrando o progresso. Entrar com Face ID no iPhone (iOS novo), somado à senha.",
+ "arquivo": "Contrilho-3.15.apk",
+ "sha": "099fe32275d2a68d0de761372c9af093362b62bcbd6d28d5f6196cd55f578562"
 }
