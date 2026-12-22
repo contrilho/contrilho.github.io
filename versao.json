@@ -1,7 +1,7 @@
 {
- "v": 15,
- "nome": "3.2",
- "texto": "Impostos de MEI, Simples, Lucro Presumido e Lucro Real, com as regras de 2027, explicação de cada um e envio pelo WhatsApp.",
- "arquivo": "Contrilho-3.2.apk",
- "sha": "620f4402eda898dc2e87d3a757eb46a8832260e834be6ab3b55f8b20aa303eae"
+ "v": 16,
+ "nome": "3.3",
+ "texto": "Boleto copiado no app do banco é reconhecido sozinho.",
+ "arquivo": "Contrilho-3.3.apk",
+ "sha": "6351f764cefa27a9bbfd11d66a5517a43ea0b5bdd02401ac00275ef14cd50cbe"
 }

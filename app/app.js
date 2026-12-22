@@ -349,8 +349,9 @@ boletos() {
   const B = b => `<div class="av ${b.em ? 've' : b.d < h ? 'vm' : dias(h, b.d) <= 3 ? 'am' : 'az'}"><div><div class="row" style="justify-content:space-between"><b>${esc(b.nome)}</b><b>${br(b.v)}</b></div>${b.de ? `<p>No nome de ${esc(b.de)}</p>` : ''}<p>${b.em ? `Pago${b.das ? '' : ' em ' + dbr(b.em)}${b.auto ? ', achei no extrato' : ''}` : b.d < h ? `Venceu em ${dbr(b.d)}` : b.d === h ? 'Vence hoje' : `Vence em ${dbr(b.d)}`}</p><div class="row" style="margin-top:8px">${b.das ? '<button class="b s" data-ir="das">Ver guia</button>' : `${b.em ? '' : `${b.lin ? `<button class="b" data-copia="${b.lin}">Copiar código</button>` : ''}<button class="b s" data-bpg="${b.id}">Já paguei</button>`}${b.pg ? `<button class="b x" data-bpg="${b.id}">Não foi pago</button>` : ''}<button class="b x" data-bed="${b.id}">Editar</button><button class="b x" data-bdel="${b.id}">Apagar</button>`}</div></div></div>`;
   const parte = (k, n) => { const q = l.filter(b => b.tit === k); return q.length ? `<section>${SO() && k === 'pf' && !l.some(b => b.tit === 'ou') ? '' : `<h2>${n}</h2>`}${q.map(B).join('')}</section>` : ''; };
   return `<section><div class="row" style="justify-content:space-between"><button class="b x" data-mesb="${iso(an).slice(0, 7)}" aria-label="Mês anterior">‹</button><b>${nm} de ${m.slice(0, 4)}</b><button class="b x" data-mesb="${iso(px).slice(0, 7)}" aria-label="Próximo mês">›</button></div><h1 style="margin-top:12px">${ab.length ? `Faltam ${br(tot)} em ${ab.length} boleto${ab.length > 1 ? 's' : ''}` : l.length ? 'Tudo pago em ' + nm : 'Boletos do mês'}</h1><p>${at ? `<b>${at} já ${at > 1 ? 'venceram' : 'venceu'}.</b> ` : ''}${l.length ? 'Quando o pagamento aparece no extrato com o mesmo valor, marco sozinho.' : 'Cole o código do boleto e eu leio o valor e o vencimento.'}</p><div class="row"><button class="b" data-a="bol">Adicionar boleto</button><button class="b s" data-a="arqb">Ler do PDF</button>${l.length ? ZAP('bol', 'Lista no WhatsApp') : ''}<input type="file" id="arqb" accept=".pdf,application/pdf" hidden></div></section>
+  ${copiado ? `<section class="falta"><h2>Achei um boleto copiado</h2><p>${copiado.v ? `<b>${br(copiado.v)}</b>` : 'Valor a informar'}${copiado.d ? `, vence em ${dbr(copiado.d)}` : ''}.</p><div class="row"><button class="b" data-a="copS">Adicionar</button><button class="b x" data-a="copN">Não é esse</button></div></section>` : ''}
   ${parte('pj', 'CNPJ')}${parte('pf', 'CPF')}${parte('ou', 'No nome de outra pessoa')}
-  <section><h2>Ver todos os boletos emitidos ${SO() ? 'no seu CPF' : 'no seu CPF ou CNPJ'}</h2><p>Essa lista se chama <b>DDA</b> e só os bancos podem abrir. Ative de graça no app do seu banco, na parte de Pagar ou Boletos. Os boletos passam a aparecer lá, e você traz para cá copiando o código.</p><p>Conta no nome de outra pessoa, como a luz da casa, não aparece no seu DDA. Adicione aqui e escolha <b>Outra pessoa</b>.</p></section>`;
+  <section><h2>Ver todos os boletos emitidos ${SO() ? 'no seu CPF' : 'no seu CPF ou CNPJ'}</h2><p>Essa lista se chama <b>DDA</b>. Ative de graça no app do seu banco, na parte de Pagar ou Boletos.</p><p><b>Para trazer sem PDF:</b> copie o código do boleto no banco e ${NAT && !NAT.ios ? 'volte aqui. Eu reconheço sozinho' : 'toque em Adicionar boleto e depois em Colar. Eu leio'} o valor e o vencimento.</p><p>Conta no nome de outra pessoa, como a luz da casa, não aparece no seu DDA. Adicione aqui e escolha <b>Outra pessoa</b>.</p></section>`;
 },
 extratos() {
   const ms = Object.keys(S.tx).filter(m => S.tx[m].length).sort().reverse(); if (filtro.m && !ms.includes(filtro.m)) filtro.m = '';
@@ -416,7 +417,7 @@ notas() {
   const l = S.notas.l.filter(n => n.d.startsWith(ano)).sort((a, b) => a.d < b.d ? 1 : -1), {res, usados} = conf(), viv = l.filter(n => !n.canc), ent = n => { const q = res.get(n.i); return q?.s === 'mao' ? n.liq : q?.soma || 0; };
   const tot = viv.reduce((q, n) => q + n.valor, 0), rec = viv.reduce((q, n) => q + ent(n), 0), falta = viv.reduce((q, n) => q + Math.max(0, n.liq - ent(n)), 0), pj = S.contas.l.some(c => c.tit === 'pj'), sem = entradas().filter(t => t.d.startsWith(ano) && conta(t.c)?.tit === 'pj' && !usados.has(t.i));
   const ST = {ok: ['ve', 'entrou certo'], parcial: ['am', 'entrou diferente'], nada: ['vm', 'não achei o depósito'], mao: ['ve', 'você confirmou']};
-  return `<section><h1>${!l.length ? 'Notas fiscais' : falta < .01 ? 'Tudo que você faturou entrou' : 'Falta achar ' + br(falta) + ' das notas'}</h1><p>No +MEI, abra a nota, baixe o PDF e escolha aqui. O app compara cada nota com o que entrou na conta.</p>
+  return `<section><h1>${!l.length ? 'Notas fiscais' : falta < .01 ? 'Tudo que você faturou entrou' : 'Falta achar ' + br(falta) + ' das notas'}</h1><p>${NAT && !NAT.ios ? 'No +MEI, abra a nota, toque em <b>Compartilhar</b> e escolha <b>Contrilho</b>. Ela entra sozinha, sem baixar nada. Dá para mandar várias de uma vez pelo app de arquivos.' : 'No +MEI, abra a nota, baixe o PDF e escolha aqui.'} O app compara cada nota com o que entrou na conta.</p>
   <div class="drop" id="dropn"><div class="row"><button class="b" data-a="arqn">Escolher notas</button><button class="b s" data-a="notam">Lançar à mão</button><input type="file" id="arqn" multiple accept=".pdf,.xml,application/pdf,text/xml" hidden></div><small>Leio PDF e XML do modelo nacional. O arquivo não fica guardado, só número, data, valor e cliente.</small></div></section>
   ${l.length ? `<section class="nums"><div><small>Notas de ${ano}</small><b>${br(tot)}</b><small>${viv.length} nota${viv.length === 1 ? '' : 's'}</small></div><div><small>Achei na conta</small><b>${br(rec)}</b></div><div><small>Entrou no CNPJ sem nota</small><b>${br(sem.reduce((q, t) => q + t.v, 0))}</b></div></section>
   ${(f => f ? `<section><h2>Cliente que paga picado</h2><p><b>${esc(f.nome)}</b>: combinado ${br(f.v)} por mês desde ${MES[+f.de.slice(5) - 1]} de ${f.de.slice(0, 4)}. Até o mês passado seriam ${br(f.devia)} e entraram ${br(f.veio)}. ${f.dif > 1 ? `Falta receber <b>${br(f.dif)}</b>.` : 'Está <b>em dia</b>.'}</p></section>` : '')(fixo())}
@@ -524,6 +525,9 @@ const abertos = () => { const p = pagos(); return S.boletos.l.filter(b => !b.pg 
 let mesC = '', nova = null, baixando = false;
 // Versão nova do app: só o Android precisa disso, a página se renova sozinha
 const novaH = () => NAT && nova ? `<section class="falta"><h2>Versão ${esc(nova.nome)} pronta</h2><p>${esc(nova.texto || '')}</p><button class="b" data-a="atualiza" ${baixando ? 'disabled' : ''}>${baixando ? 'Baixando…' : 'Atualizar'}</button></section>` : '';
+let copiado = null; const copVi = new Set();
+/* Boleto copiado no app do banco. Só olha na tela de Boletos, e só guarda se for código de boleto e a pessoa tocar em Adicionar. */
+async function olhaCopia() { if (!NAT || NAT.ios || demo || aba !== 'boletos' || $('#dlg').open || document.hidden) return; let t = ''; try { t = await NAT.colar(); } catch {} const l = t && t.length < 1500 ? acharBoleto(t) || lerBoleto(t)?.lin : ''; if (!l || copVi.has(l) || S.boletos.l.some(b => b.lin === l) || copiado?.lin === l) return; copiado = lerBoleto(l); if (copiado && aba === 'boletos') render(); }
 let ultTb = 0;
 /* Tabela nova de imposto: vem do mesmo endereço das atualizações, sem mandar nada da pessoa. */
 async function procuraTrib(manual) {
@@ -844,7 +848,7 @@ function exemplo() {
 /* ---------- eventos ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.ir) { aba = d.ir; return render(1); }
+  if (d.ir) { aba = d.ir; render(1); olhaCopia(); return; }
   if (d.verc) { filtro = {m: d.m, c: d.verc, q: '', rev: false}; aba = 'extratos'; render(1); $('#fc')?.scrollIntoView({block: 'center'}); return; }
   if (d.sub) { sub = d.sub; return render(); }
   if (d.cons) { S.perfil.cons = d.cons; salvar('perfil'); return render(); }
@@ -899,7 +903,7 @@ document.addEventListener('click', e => {
     inv: () => { const v = S.invest.l.find(i => i.id === d.i) || {tit: 'pf', taxa: 100, inicio: hoje()}; abre(`<h2>${v.id ? 'Editar aplicação' : 'Nova aplicação'}</h2><label>Nome<input name="nome" required maxlength="40" value="${esc(v.nome)}"></label><label>Tipo<select name="tipo">${Object.entries(TIPO).map(([k, n]) => `<option value="${k}" ${k === v.tipo ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>Conta<select name="tit"><option value="pf">CPF</option><option value="pj" ${v.tit === 'pj' ? 'selected' : ''}>CNPJ</option></select></label><label>Valor aplicado (dólar: quantidade em US$. Ações: valor atual)<input name="valor" required inputmode="decimal" value="${v.valor ? String(v.valor).replace('.', ',') : ''}"></label><label>Rende quantos % do CDI<input name="taxa" type="number" step="any" value="${v.taxa}"></label><label>Data da aplicação<input name="inicio" type="date" required max="${hoje()}" value="${v.inicio}"></label>${v.id ? `<button type="button" class="b x" data-a="invdel" data-i="${v.id}">Apagar esta aplicação</button>` : ''}`, f => { f.valor = numero(f.valor); f.taxa = +f.taxa || 100; if (!(f.valor > 0)) { toast('Valor inválido'); return false; } v.id ? Object.assign(v, f) : S.invest.l.push({id: id(), ...f}); salvar('invest'); }); },
     invdel: () => { S.invest.l = S.invest.l.filter(i => i.id !== d.i); salvar('invest'); $('#dlg').close(); render(); },
     mman: () => { const M = S.mercado; abre(`<h2>Valores do mercado</h2>${[['dolar','Dólar, em reais'],['selic','Selic, % ao ano'],['cdi','CDI, % ao ano']].map(([k, l]) => `<label>${l}<input name="${k}" type="number" step="any" min="0.1" required value="${M[k]}"></label>`).join('')}`, f => novoMercado({dolar: +f.dolar, selic: +f.selic, cdi: +f.cdi, data: hoje(), fontes: []})); },
-resumo: () => { aba = 'anual'; render(1); }, trib: () => procuraTrib(1)};
+resumo: () => { aba = 'anual'; render(1); }, trib: () => procuraTrib(1), copS: () => { const l = copiado?.lin; copVi.add(l); copiado = null; render(); novoBoleto(l); }, copN: () => { copVi.add(copiado?.lin); copiado = null; render(); }};
   A[d.a]?.();
 });
 document.addEventListener('change', e => {
@@ -946,7 +950,7 @@ async function tenta() {
   if (mcp && S.perfil.banco && n - ultT > 6e5 && (S.perfil.v !== 4 || n - new Date(S.perfil.sinc || 0) > 36e5)) { ultT = n; await sincroniza(true); }
   if ((busca || NAT) && (S.perfil.auto || NAT) && S.mercado.data !== hoje() && n - ultM > 36e5) { ultM = n; await mercado(true); }
 }
-document.addEventListener('visibilitychange', () => tenta()); addEventListener('focus', () => tenta()); setInterval(tenta, 3e5);
+document.addEventListener('visibilitychange', () => { tenta(); setTimeout(olhaCopia, 500); }); addEventListener('focus', () => { tenta(); setTimeout(olhaCopia, 300); }); setInterval(tenta, 3e5);
 async function comecar(h) {
   try { const t = localStorage.getItem('ct-trib'); if (t) trocaTrib(JSON.parse(t)); } catch {} rodape();
   if (h?.aba) { aba = h.aba; sub = h.sub; rasc = h.rasc || ''; if (h.ano) $('#ano').value = ano = h.ano; }
