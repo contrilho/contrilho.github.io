@@ -1,7 +1,7 @@
 {
- "v": 26,
- "nome": "3.13",
- "texto": "Foto de perfil: em Meus dados dá para pôr uma foto (fica pequena e só no seu aparelho).",
- "arquivo": "Contrilho-3.13.apk",
- "sha": "f51472139152be9d220eb7380adf9c1ef584b728a68eaba8c7d295e91fd22a99"
+ "v": 27,
+ "nome": "3.14",
+ "texto": "Entrar com a digital (Android): atalho a mais, pela digital ou rosto, sem digitar a senha toda vez. A chave fica no cofre do Android; a senha e o código de recuperação continuam valendo. Tela de entrada melhorada, com mostrar/ocultar senha.",
+ "arquivo": "Contrilho-3.14.apk",
+ "sha": "5c51bff89ee49c31446cc867403518fd4291e1d75ef2d7b6940b17adc83d457f"
 }
