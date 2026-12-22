@@ -1,7 +1,7 @@
 {
- "v": 31,
- "nome": "3.18",
- "texto": "Correção importante: desliguei a entrada por digital, que estava travando a abertura em alguns aparelhos. O app abre normalmente com a senha. A digital volta depois de testada em celular real.",
- "arquivo": "Contrilho-3.18.apk",
- "sha": "77c10b25c1d35f0564946b6ef39015bfdb132d32d7ef3cf40e9611012f0a1d3a"
+ "v": 32,
+ "nome": "3.19",
+ "texto": "Puxar agora do banco: tirei um cabeçalho extra que fazia a Pluggy recusar o pedido, e agora o app mostra o motivo exato se o banco recusar.",
+ "arquivo": "Contrilho-3.19.apk",
+ "sha": "30b47450352cbacf390fc36c97e6db713dbe744311d8a0cfcd43714d81640fe0"
 }
