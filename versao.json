@@ -1,7 +1,7 @@
 {
- "v": 17,
- "nome": "3.4",
- "texto": "Avisos de boleto novo, de investimento que vence e resumo da semana, com 6 sons para escolher.",
- "arquivo": "Contrilho-3.4.apk",
- "sha": "1ac54c0f40ecfb9151086bab1a77559b23ba2674df390d7b63b559061647fe89"
+ "v": 18,
+ "nome": "3.5",
+ "texto": "Privacidade reforçada: Apagar tudo agora inclui boletos, avisos trancados e política de privacidade no app.",
+ "arquivo": "Contrilho-3.5.apk",
+ "sha": "bdc57b4299d83df3e7ffe922b3b6837c79ea95bc7d54506594ece48f96c174ff"
 }
