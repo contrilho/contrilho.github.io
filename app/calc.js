@@ -120,7 +120,7 @@ function projetaCarteira(l, m, hoje, meses, valor) {
   return {itens, base: itens.reduce((s, i) => s + i.base, 0), fim: itens.reduce((s, i) => s + i.fim, 0)};
 }
 // Tira CPF, CNPJ, telefone, agência e conta da descrição antes de guardar
-const limpa = t => String(t).replace(/\d[\d.\-\/ ]{4,}\d/g, m => m.replace(/\D/g, '').length >= 6 ? '•••' : m).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').slice(0, 120).trim();
+const limpa = t => String(t).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '•••').replace(/\b[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}\b/gi, '•••').replace(/\b(ag|ag[eê]ncia|cc|c\/c|conta|cta|cart[aã]o|final|senha|cvv)([\s.:nº°-]*)\d{3,}(-[\dx])?\b/gi, '$1$2•••').replace(/\d[\d.\-\/ ]{4,}\d/g, m => m.replace(/\D/g, '').length >= 6 ? '•••' : m).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').slice(0, 120).trim();
 function digest(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
 function numero(s) {
   s = String(s).replace(/[R$\s"]/g, ''); if (!s) return NaN;
