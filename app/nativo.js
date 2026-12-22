@@ -30,7 +30,7 @@ const espera = () => Math.max(0, +(LS.l('ct-ate') || 0) - Date.now()), errou = (
 const fraca = s => s.length < 6 ? 'Use 6 letras ou números, ou mais.' : /^(.)\1+$/.test(s) || '01234567890 9876543210 abcdefghij qwertyuiop'.includes(s.toLowerCase()) || /^(senha|contrilho|brasil)\d*$/i.test(s) ? 'Essa senha é fácil de adivinhar. Escolha outra.' : '';
 window.CONTA = {tem: () => !!ch, nome: () => LS.l('ct-nome') || '', temCodigo: () => !!env.r,
   // Digital/Face ID: atalho a mais. A senha e o código continuam valendo.
-  bioDisp: () => { try { return !!(P.bioDisp && P.bioDisp()); } catch { return false; } },
+  bioDisp: () => false, // Digital desligada por enquanto: travava a abertura em alguns aparelhos. Volta após teste em celular real.
   bioTem: () => { try { return !!(P.bioTem && P.bioTem()); } catch { return false; } },
   bioLiga: async () => { if (!ch) throw Error('Abra com a senha primeiro.'); const raw = b64(await crua()); const r = await pede(i => P.bioGuarda(i, raw)); if (r !== 'ok') throw Error(r && r[0] === '!' ? r.slice(1) : 'não deu'); },
   bioDesliga: () => { try { P.bioApaga && P.bioApaga(); } catch {} },

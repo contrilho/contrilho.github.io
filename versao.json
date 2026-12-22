@@ -1,7 +1,7 @@
 {
- "v": 30,
- "nome": "3.17",
- "texto": "Correção: a digital deixa de ser acionada sozinha ao abrir (vira um toque), para não travar a abertura em alguns aparelhos. A senha abre sempre.",
- "arquivo": "Contrilho-3.17.apk",
- "sha": "0a9fc99a944bca459f68b9528a04c729d61c533fb13896248a1e402f1cfb0721"
+ "v": 31,
+ "nome": "3.18",
+ "texto": "Correção importante: desliguei a entrada por digital, que estava travando a abertura em alguns aparelhos. O app abre normalmente com a senha. A digital volta depois de testada em celular real.",
+ "arquivo": "Contrilho-3.18.apk",
+ "sha": "77c10b25c1d35f0564946b6ef39015bfdb132d32d7ef3cf40e9611012f0a1d3a"
 }
