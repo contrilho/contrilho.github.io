@@ -1,6 +1,6 @@
 /* Contrilho no iPhone: faz o papel que o Android faz no outro app. Os dados ficam no aparelho, cifrados com uma chave que o navegador não deixa copiar. */
 {
-const VER = '3.1', LINK = 'https://contrilho.github.io/', q = s => document.querySelector(s), volta = (i, v) => window.__volta(i, v);
+const VER = '3.2', LINK = 'https://contrilho.github.io/', q = s => document.querySelector(s), volta = (i, v) => window.__volta(i, v);
 const PLUGGY = /^(\/(accounts|investments|identity)\?itemId=[0-9a-f-]{36}(&pageSize=500)?|\/items\/[0-9a-f-]{36}|\/v2\/transactions\?[A-Za-z0-9=&%._~+-]{1,1500})$/;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, dentro = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const tela = h => { q('#main').innerHTML = h; for (const s of ['#nav', '#fab', '#olho', '#euB', 'footer']) q(s).style.display = 'none'; };
@@ -27,6 +27,7 @@ function ponte(dados) {
     salvar: (nome, d) => { const f = new File([d], nome, {type: /\.pdf$/.test(nome) ? 'application/pdf' : /\.csv$/.test(nome) ? 'text/csv' : 'text/plain'}); (async () => { if (ios && navigator.canShare?.({files: [f]}) && await compartilha({files: [f]})) return volta(-2, true); const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); volta(-2, true); })(); },
     temAviso: () => false, pedeAviso: () => volta(-4, false), desligaAviso() {}, avisos() {}, testaAviso() {}, travado: () => false, trava() {},
     mandaApp: async () => { if (!navigator.share || !await compartilha({title: 'Contrilho', text: 'Contrilho: suas contas numa tela só, com ou sem MEI', url: LINK})) navigator.clipboard?.writeText(LINK); },
+    tributos: async id => volta(id, await rede('../tributos.json')),
     fixa: () => true, fixado: () => true, versao: () => VER, procura: id => setTimeout(() => volta(id, '{}'), 0), atualiza: id => setTimeout(() => volta(id, '{}'), 0),
     pronto() {}, abriu() {}, som() {}, erro() {}};
 }
@@ -43,6 +44,6 @@ const carrega = s => new Promise((ok, no) => { const e = document.createElement(
     navigator.storage?.persist?.().catch(() => {});
   } catch { return tela('<section><h1>Não consegui guardar dados aqui</h1><p>Saia da navegação privada, confira se há espaço livre e abra de novo.</p></section>'); }
   ponte(dados);
-  try { for (const s of ['nativo.js', 'abertura.js', 'calc.js', 'banco.js', 'notas.js', 'app.js']) await carrega(s); } catch (e) { tela('<section><h1>O app não carregou inteiro</h1><p>Confira a internet e abra de novo. Seus dados continuam guardados.</p></section>'); }
+  try { for (const s of ['nativo.js', 'abertura.js', 'tributos.js', 'calc.js', 'banco.js', 'notas.js', 'app.js']) await carrega(s); } catch (e) { tela('<section><h1>O app não carregou inteiro</h1><p>Confira a internet e abra de novo. Seus dados continuam guardados.</p></section>'); }
 })();
 }

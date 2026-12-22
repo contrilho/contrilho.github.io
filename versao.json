@@ -1,7 +1,7 @@
 {
- "v": 14,
- "nome": "3.1",
- "texto": "Imposto no CPF, MEI e empresa, relatório do ano para o contador em PDF e boleto no nome de outra pessoa.",
- "arquivo": "Contrilho-3.1.apk",
- "sha": "24b852738c12e7226764623f01f19e0cbbf06b16221ecf78265698faa6969f85"
+ "v": 15,
+ "nome": "3.2",
+ "texto": "Impostos de MEI, Simples, Lucro Presumido e Lucro Real, com as regras de 2027, explicação de cada um e envio pelo WhatsApp.",
+ "arquivo": "Contrilho-3.2.apk",
+ "sha": "620f4402eda898dc2e87d3a757eb46a8832260e834be6ab3b55f8b20aa303eae"
 }

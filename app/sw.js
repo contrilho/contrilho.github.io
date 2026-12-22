@@ -1,5 +1,5 @@
 /* Com internet, abre sempre a versão mais nova. Sem internet, usa a última que funcionou. Só guarda arquivos do app, nunca dados. */
-const C = 'contrilho-2', A = ['./', 'index.html', 'app.css', 'fonts.css', 'porta.js', 'nativo.js', 'abertura.js', 'calc.js', 'banco.js', 'notas.js', 'app.js', 'icone-180.png', 'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-600-normal.woff2', 'fonts/figtree-latin-800-normal.woff2'];
+const C = 'contrilho-3', A = ['./', 'index.html', 'app.css', 'fonts.css', 'porta.js', 'nativo.js', 'abertura.js', 'tributos.js', 'calc.js', 'banco.js', 'notas.js', 'app.js', 'icone-180.png', 'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-600-normal.woff2', 'fonts/figtree-latin-800-normal.woff2'];
 addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', e => {

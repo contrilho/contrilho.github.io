@@ -1,0 +1,567 @@
+{
+ "formato": 1,
+ "v": 2026122201,
+ "conferido": "2026-12-22",
+ "aviso": "Lucro Presumido, Lucro Real e as regras de 2027.",
+ "limmei": {
+  "2026": 81000,
+  "2027": 110000,
+  "2028": 140000
+ },
+ "anos": {
+  "2026": {
+   "min": 1621,
+   "inss": [
+    [
+     1621,
+     0.075
+    ],
+    [
+     2902.84,
+     0.09
+    ],
+    [
+     4354.27,
+     0.12
+    ],
+    [
+     8475.55,
+     0.14
+    ]
+   ],
+   "irm": [
+    [
+     2428.8,
+     0,
+     0
+    ],
+    [
+     2826.65,
+     0.075,
+     182.16
+    ],
+    [
+     3751.05,
+     0.15,
+     394.16
+    ],
+    [
+     4664.68,
+     0.225,
+     675.49
+    ],
+    [
+     1000000000000.0,
+     0.275,
+     908.73
+    ]
+   ],
+   "irx": {
+    "simp": 607.2,
+    "dep": 189.59,
+    "ate": 5000,
+    "ate2": 7350,
+    "red": 312.89,
+    "k": 978.62,
+    "c": 0.133145
+   },
+   "ira": {
+    "faixas": [
+     [
+      29145.6,
+      0
+     ],
+     [
+      33919.8,
+      0.075
+     ],
+     [
+      45012.6,
+      0.15
+     ],
+     [
+      55976.16,
+      0.225
+     ],
+     [
+      1000000000000.0,
+      0.275
+     ]
+    ],
+    "simp": 17640,
+    "dep": 2275.08,
+    "educ": 3561.5,
+    "ate": 60000,
+    "ate2": 88200,
+    "red": 2694.15,
+    "k": 8429.73,
+    "c": 0.095575
+   },
+   "mei": {
+    "inss": 0.05,
+    "cam": 0.12,
+    "iss": 5,
+    "icms": 1,
+    "cbs": 0,
+    "limcam": 251600
+   },
+   "sn": {
+    "ate": [
+     180000.0,
+     360000.0,
+     720000.0,
+     1800000.0,
+     3600000.0,
+     4800000.0
+    ],
+    "sub": 3600000.0,
+    "fr": 0.28,
+    "I": [
+     [
+      0.04,
+      0
+     ],
+     [
+      0.073,
+      5940
+     ],
+     [
+      0.095,
+      13860
+     ],
+     [
+      0.107,
+      22500
+     ],
+     [
+      0.143,
+      87300
+     ],
+     [
+      0.19,
+      378000.0
+     ]
+    ],
+    "II": [
+     [
+      0.045,
+      0
+     ],
+     [
+      0.078,
+      5940
+     ],
+     [
+      0.1,
+      13860
+     ],
+     [
+      0.112,
+      22500
+     ],
+     [
+      0.147,
+      85500
+     ],
+     [
+      0.3,
+      720000.0
+     ]
+    ],
+    "III": [
+     [
+      0.06,
+      0
+     ],
+     [
+      0.112,
+      9360
+     ],
+     [
+      0.135,
+      17640
+     ],
+     [
+      0.16,
+      35640
+     ],
+     [
+      0.21,
+      125640
+     ],
+     [
+      0.33,
+      648000.0
+     ]
+    ],
+    "IV": [
+     [
+      0.045,
+      0
+     ],
+     [
+      0.09,
+      8100
+     ],
+     [
+      0.102,
+      12420
+     ],
+     [
+      0.14,
+      39780
+     ],
+     [
+      0.22,
+      183780
+     ],
+     [
+      0.33,
+      828000.0
+     ]
+    ],
+    "V": [
+     [
+      0.155,
+      0
+     ],
+     [
+      0.18,
+      4500
+     ],
+     [
+      0.195,
+      9900
+     ],
+     [
+      0.205,
+      17100
+     ],
+     [
+      0.23,
+      62100
+     ],
+     [
+      0.305,
+      540000.0
+     ]
+    ]
+   },
+   "emp": {
+    "irpj": 0.15,
+    "adic": 0.1,
+    "adicate": 240000.0,
+    "csll": 0.09,
+    "limlp": 78000000.0,
+    "acrde": 5000000.0,
+    "acri": 0.1,
+    "acrc": 0.075,
+    "pis": 0.0365,
+    "pisr": 0.0925,
+    "cbs": 0,
+    "ibs": 0,
+    "cpp": 0.2,
+    "rat": 0.02,
+    "terc": 0.058,
+    "fgts": 0.08,
+    "prej": 0.3
+   },
+   "falta": []
+  },
+  "2027": {
+   "min": 1743,
+   "inss": [
+    [
+     1621,
+     0.075
+    ],
+    [
+     2902.84,
+     0.09
+    ],
+    [
+     4354.27,
+     0.12
+    ],
+    [
+     8475.55,
+     0.14
+    ]
+   ],
+   "irm": [
+    [
+     2428.8,
+     0,
+     0
+    ],
+    [
+     2826.65,
+     0.075,
+     182.16
+    ],
+    [
+     3751.05,
+     0.15,
+     394.16
+    ],
+    [
+     4664.68,
+     0.225,
+     675.49
+    ],
+    [
+     1000000000000.0,
+     0.275,
+     908.73
+    ]
+   ],
+   "irx": {
+    "simp": 607.2,
+    "dep": 189.59,
+    "ate": 5000,
+    "ate2": 7350,
+    "red": 312.89,
+    "k": 978.62,
+    "c": 0.133145
+   },
+   "ira": {
+    "faixas": [
+     [
+      29145.6,
+      0
+     ],
+     [
+      33919.8,
+      0.075
+     ],
+     [
+      45012.6,
+      0.15
+     ],
+     [
+      55976.16,
+      0.225
+     ],
+     [
+      1000000000000.0,
+      0.275
+     ]
+    ],
+    "simp": 17640,
+    "dep": 2275.08,
+    "educ": 3561.5,
+    "ate": 60000,
+    "ate2": 88200,
+    "red": 2694.15,
+    "k": 8429.73,
+    "c": 0.095575
+   },
+   "mei": {
+    "inss": 0.05,
+    "cam": 0.12,
+    "iss": 5,
+    "icms": 1,
+    "cbs": 1,
+    "limcam": 251600
+   },
+   "sn": {
+    "ate": [
+     180000.0,
+     360000.0,
+     720000.0,
+     1800000.0,
+     3600000.0,
+     4800000.0
+    ],
+    "sub": 3600000.0,
+    "fr": 0.28,
+    "I": [
+     [
+      0.04,
+      0
+     ],
+     [
+      0.073,
+      5940
+     ],
+     [
+      0.095,
+      13860
+     ],
+     [
+      0.107,
+      22500
+     ],
+     [
+      0.143,
+      87300
+     ],
+     [
+      0.189,
+      378000.0
+     ]
+    ],
+    "II": [
+     [
+      0.045,
+      0
+     ],
+     [
+      0.078,
+      5940
+     ],
+     [
+      0.1,
+      13860
+     ],
+     [
+      0.112,
+      22500
+     ],
+     [
+      0.147,
+      85500
+     ],
+     [
+      0.299,
+      720000.0
+     ]
+    ],
+    "III": [
+     [
+      0.06,
+      0
+     ],
+     [
+      0.112,
+      9360
+     ],
+     [
+      0.135,
+      17640
+     ],
+     [
+      0.16,
+      35640
+     ],
+     [
+      0.21,
+      125640
+     ],
+     [
+      0.329,
+      648000.0
+     ]
+    ],
+    "IV": [
+     [
+      0.045,
+      0
+     ],
+     [
+      0.09,
+      8100
+     ],
+     [
+      0.102,
+      12420
+     ],
+     [
+      0.14,
+      39780
+     ],
+     [
+      0.22,
+      183780
+     ],
+     [
+      0.329,
+      828000.0
+     ]
+    ],
+    "V": [
+     [
+      0.155,
+      0
+     ],
+     [
+      0.18,
+      4500
+     ],
+     [
+      0.195,
+      9900
+     ],
+     [
+      0.205,
+      17100
+     ],
+     [
+      0.23,
+      62100
+     ],
+     [
+      0.304,
+      540000.0
+     ]
+    ]
+   },
+   "emp": {
+    "irpj": 0.15,
+    "adic": 0.1,
+    "adicate": 240000.0,
+    "csll": 0.09,
+    "limlp": 78000000.0,
+    "acrde": 5000000.0,
+    "acri": 0.2,
+    "acrc": 0.183333,
+    "pis": 0,
+    "pisr": 0,
+    "cbs": 0.104,
+    "ibs": 0.001,
+    "cpp": 0.2,
+    "rat": 0.02,
+    "terc": 0.058,
+    "fgts": 0.08,
+    "prej": 0.3
+   },
+   "falta": [
+    "Salário mínimo de R$ 1.743, já confirmado pelo governo: falta sair o decreto. O DAS do MEI depende dele.",
+    "Tabela do INSS de 2027: sai em janeiro. Até lá, uso a de 2026.",
+    "Imposto de renda do CPF: não saiu tabela nova, então continua valendo a de 2026."
+   ]
+  }
+ },
+ "novidades": [
+  {
+   "t": "PIS e Cofins acabam e entra a CBS",
+   "r": "Em 2027, as empresas do Lucro Presumido e do Real passam a pagar CBS de 10,4% e IBS de 0,1%, por fora do preço, com desconto do que foi pago nas compras. No Simples padrão, continua tudo dentro do DAS.",
+   "de": "2027-01-01",
+   "u": "https://www12.senado.leg.br/noticias/materias/2026/12/09/senado-fixa-em-10-5-a-aliquota-de-referencia-da-cbs-novo-tributo-para-2027"
+  },
+  {
+   "t": "Lucro Presumido: mais imposto acima de R$ 5 milhões",
+   "r": "A base do imposto sobe 20% só na parte da receita que passar de R$ 5 milhões por ano. Vale desde janeiro para o IRPJ e desde março para a CSLL. Em 2026 o aumento era de 10%. Há ações na Justiça contra o aumento.",
+   "de": "2027-01-01",
+   "u": "https://www.mattosfilho.com.br/unico/lc-239-2026/"
+  },
+  {
+   "t": "Limite do MEI sobe para R$ 110 mil",
+   "r": "E vai a R$ 140 mil em 2028. A lei condiciona o aumento à previsão no orçamento do governo, então confira antes de contar com ele.",
+   "de": "2027-01-01",
+   "u": "https://conlicitacao.com.br/lei-complementar-238-2026-licitacoes-mei/"
+  },
+  {
+   "t": "DAS do MEI com CBS e IBS",
+   "r": "A guia ganha R$ 1,00 por mês de CBS e IBS. O INSS sobe junto com o salário mínimo.",
+   "de": "2027-01-01",
+   "u": "https://www.kontiq.com.br/blog/quanto-o-mei-vai-pagar-de-ibs-e-cbs"
+  },
+  {
+   "t": "Simples: última faixa cai 0,1 ponto",
+   "r": "Só para quem fatura entre R$ 3,6 e R$ 4,8 milhões por ano. As outras faixas não mudam.",
+   "de": "2027-01-01",
+   "u": "https://contaja.com.br/blog/tabela-simples-nacional/"
+  }
+ ]
+}
