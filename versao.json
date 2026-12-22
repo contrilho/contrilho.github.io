@@ -1,7 +1,7 @@
 {
- "v": 19,
- "nome": "3.6",
- "texto": "Aceite da política, conta com senha só no seu celular e mais segurança.",
- "arquivo": "Contrilho-3.6.apk",
- "sha": "f11b39431174dcdb799221044fe4e5678aa7b03db09ba5b0be7ecd02fa8f5cae"
+ "v": 20,
+ "nome": "3.7",
+ "texto": "Esqueceu a senha? Agora tem código de recuperação, que você manda para o seu Gmail.",
+ "arquivo": "Contrilho-3.7.apk",
+ "sha": "32c8c1cce74cb62338240aa05541c3facd2f89e072f0d2977cfd5e954cae26cc"
 }
