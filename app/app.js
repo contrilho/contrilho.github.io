@@ -803,9 +803,9 @@ async function forcaBancos() {
   if (!its.length) { toast('Ainda não há banco para atualizar.'); return; }
   const antes = {}; for (const it of its) antes[it.id] = it.lastUpdatedAt || '';
   sinc = 'Pedindo ao banco…'; render();
-  let pediu = 0; for (const it of its) { try { await chama('atualiza_banco', {itemId: it.id}); pediu++; } catch {} }
-  if (!pediu) { sinc = ''; render(); toast('Não consegui pedir ao banco agora. Tente de novo em instantes.'); return; }
-  toast('Pedi ao banco para buscar agora. Pode levar alguns minutos, e o banco pode pedir um código.');
+  let pediu = 0, rate = 0, ultErro = ''; for (const it of its) { try { await chama('atualiza_banco', {itemId: it.id}); pediu++; } catch (e) { const c = (e && (e.code || e.message)) || 'erro'; if (/409/.test(c)) rate++; else ultErro = c; } }
+  if (!pediu && !rate) { sinc = ''; render(); toast('Não consegui pedir ao banco agora (' + ultErro + '). Tente de novo em instantes.'); return; }
+  toast(pediu ? 'Pedi ao banco para buscar agora. Pode levar alguns minutos, e o banco pode pedir um código.' : 'O banco já foi atualizado há pouco; ele só deixa forçar uma vez por hora. Vou buscar o resultado.');
   // Espera a sincronização NOVA terminar de verdade: a data de atualização de cada banco precisa avançar.
   const fim = Date.now() + 150000; let mfa = false, prontos = 0;
   while (Date.now() < fim) {
@@ -828,7 +828,7 @@ function bancosH() {
   ${bancoPend.length ? `<div class="av am"><div><p><b>Banco sem aparecer?</b></p>${bancoPend.map(b => `<p>${esc(b.nome)}: ${esc(statusBanco(b.status))}.</p>`).join('')}<p class="mut">Abra o Meu Pluggy, termine a conexão desse banco (às vezes pede um código do app do banco) e volte aqui para Atualizar.</p></div></div>` : ''}
   <p class="mut" id="sinc" role="status">${sinc ? esc(sinc) : h ? `App atualizado em ${h.toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}. Ele se atualiza sozinho quando você abre. A Pluggy busca novidades no banco cerca de uma vez por dia.` : ''}</p>
   <div class="row"><button class="b" data-a="sinc" ${sinc || !mcp || NAT && !NAT.temChave() ? 'disabled' : ''}>${l.length ? 'Atualizar bancos' : 'Puxar meus bancos'}</button>${NAT && l.length ? `<button class="b s" data-a="forcab" ${sinc || !NAT.temChave() ? 'disabled' : ''}>Puxar agora do banco</button>` : ''}<a class="b s" href="https://meu.pluggy.ai">${NAT ? 'Abrir Meu Pluggy' : 'Conectar mais bancos'}</a>${NAT ? `<button class="b ${NAT.temChave() ? 'x' : ''}" data-a="chaves">${NAT.temChave() ? 'Trocar chaves' : 'Ligar meus bancos'}</button>${NAT.temChave() ? '<button class="b s" data-a="maisB">Adicionar outro banco</button>' : ''}` : ''}</div>${mcp ? '' : '<p class="mut" style="margin-top:8px">Os bancos ligam quando o app é aberto pelo Claude, com o conector Pluggy Passport ativo.</p>'}
-  ${NAT && l.length ? `<p class="mut" style="margin-top:8px"><b>Atualizar bancos</b> relê o que a Pluggy já trouxe. <b>Puxar agora do banco</b> pede uma busca nova no banco na hora (leva alguns minutos e o banco pode pedir um código). <button class="b s" data-a="forcaAuto" aria-pressed="${ABRE.on('forcaauto')}" style="margin-top:6px">Puxar do banco sozinho: ${ABRE.on('forcaauto') ? 'ligado' : 'desligado'}</button></p>` : ''}
+  ${NAT && l.length ? `<p class="mut" style="margin-top:8px"><b>Atualizar bancos</b> relê o que a Pluggy já trouxe. <b>Puxar agora do banco</b> pede ao banco uma busca nova na hora (leva alguns minutos e o banco pode pedir um código). O banco só deixa forçar uma vez por hora; fora isso, ele atualiza sozinho pelo menos uma vez por dia.</p>` : ''}
   <p class="mut" style="margin-top:10px">No plano grátis cabem 5 conexões, somando CPF e CNPJ. Para as outras contas, importe o arquivo logo abaixo.</p>`;
 }
 
@@ -1043,9 +1043,6 @@ async function tenta() {
   if (NAT) { buscaLeitor(); agenda(); }
   if (NAT && n - ultTb > 216e5) procuraTrib();
   if (mcp && S.perfil.banco && n - ultT > 6e5 && (S.perfil.v !== 4 || n - new Date(S.perfil.sinc || 0) > 36e5)) { ultT = n; await sincroniza(true); }
-  // Sempre atualizado: no app, pede ao banco uma busca nova no máximo uma vez por dia, sem travar a tela nem cutucar banco com problema.
-  if (NAT && NAT.temChave() && mcp && S.perfil.banco && ABRE.on('forcaauto') && n - (+new Date(S.perfil.forcado || 0)) > 72e6) { S.perfil.forcado = new Date().toISOString(); salvar('perfil');
-    (async () => { try { const cx = await chama('list_connections'); for (const it of (Array.isArray(cx.connections) ? cx.connections : [])) if (UUID(String(it.id)) && !['WAITING_USER_INPUT', 'LOGIN_ERROR', 'OUTDATED', 'MERGE_ERROR'].includes(it.status)) { try { await chama('atualiza_banco', {itemId: it.id}); } catch {} } } catch {} })(); }
   if ((busca || NAT) && (S.perfil.auto || NAT) && S.mercado.data !== hoje() && n - ultM > 36e5) { ultM = n; await mercado(true); }
 }
 document.addEventListener('visibilitychange', () => { tenta(); setTimeout(olhaCopia, 500); }); addEventListener('focus', () => { tenta(); setTimeout(olhaCopia, 300); }); setInterval(tenta, 3e5);
