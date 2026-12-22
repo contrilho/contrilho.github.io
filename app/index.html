@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Contrilho</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.pluggy.ai https://api.bcb.gov.br; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Contrilho"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme:dark)"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-180.png"><link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css"></head><body>
+<header><b><svg viewBox="30 22 152 164" aria-hidden="true"><path d="M154 62 L130 42 H88 L50 80 V120 L88 158 H122" fill="none" stroke="var(--azul)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><circle cx="154" cy="62" r="19" fill="var(--bg)" stroke="var(--azul)" stroke-width="12"/><circle cx="142" cy="158" r="21" fill="var(--bg)" stroke="#ffb400" stroke-width="13"/></svg>Contrilho</b><label id="anoL" hidden>Ano <select id="ano"></select></label><button class="ib" id="olho" data-a="olho" aria-pressed="false" aria-label="Ocultar valores"></button><button class="ib" id="euB" data-ir="dados" aria-label="Meus dados"></button></header>
+<nav id="nav" aria-label="Seções"></nav><nav id="subnav" class="scroll" aria-label="Partes desta seção" hidden></nav>
+<div id="aviso" role="status"></div>
+<main id="main"><p class="vazio">Abrindo seus dados…</p></main>
+<footer>Cálculos estimados com as regras consultadas em 21/12/2026. O app não envia declaração nem paga guia por você. Antes de entregar a declaração anual, confira com um contador com CRC.</footer>
+<button id="fab" data-a="abrep" aria-label="Perguntar ao robô"></button><aside id="painel" aria-label="Robô" hidden></aside><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script src="porta.js"></script></body></html>
