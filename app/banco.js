@@ -31,7 +31,7 @@ function investimento(i, pj) {
   let tipo = i.type === 'EQUITY' ? (/FII|REAL_ESTATE/.test(s) ? 'fii' : 'acao') : /LCI|LCA/.test(s) ? 'lci' : /TREASURY|TESOURO/.test(s) ? (/SELIC/.test(s) ? 'selic' : 'outro') : /CDB|RDB|\bLC\b/.test(s) && cdi ? 'cdb' : 'outro';
   if (tipo === 'lci' && !cdi) tipo = 'outro';
   const bal = +i.balance || 0, am = +i.amount || bal;
-  return {id: 'p-' + i.id, nome: `${i.institution || ''} ${i.subtype && i.subtype.length < 9 ? i.subtype : ''}`.trim() || 'Investimento', tipo, tit: pj ? 'pj' : 'pf', valor: Math.max(am, bal), liq: bal, taxa: tipo === 'selic' ? 100 : +i.rate || 100, inicio: String(i.date || '').slice(0, 10), pl: 1};
+  return {id: 'p-' + i.id, nome: `${i.institution || ''} ${i.subtype && i.subtype.length < 9 ? i.subtype : ''}`.trim() || 'Investimento', tipo, tit: pj ? 'pj' : 'pf', valor: Math.max(am, bal), liq: bal, taxa: tipo === 'selic' ? 100 : +i.rate || 100, inicio: String(i.date || '').slice(0, 10), ...(/^20\d\d-\d\d-\d\d/.test(i.dueDate || '') ? {vence: i.dueDate.slice(0, 10)} : {}), pl: 1};
 }
 // De quem é o gasto? Olha a descrição e a categoria do banco. n: negócio, p: pessoal, d: depende do uso
 const DONO = [

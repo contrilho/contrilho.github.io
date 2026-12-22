@@ -197,4 +197,19 @@ function lerBoleto(txt, hj = new Date()) {
   return null;
 }
 const acharBoleto = t => { for (const r of [/\d{5}[. ]?\d{5}\s*\d{5}[. ]?\d{6}\s*\d{5}[. ]?\d{6}\s*\d\s*\d{14}/g, /8\d{10}[- ]?\d\s*\d{11}[- ]?\d\s*\d{11}[- ]?\d\s*\d{11}[- ]?\d/g]) for (const m of String(t).match(r) || []) { const b = lerBoleto(m); if (b) return b.lin; } return ''; };
-if (typeof module !== 'undefined') module.exports = {validaTrib, trocaTrib, usaAno, dasMei, regimes, inssAut, ATV, tb: () => TB, inssMes, irMes, simples, lerBoleto, acharBoleto, mod10, soma11, percentual, projetaCarteira, projeta, limpa, digest, R, irAnual, folgaSemIr, mei, rende, numero, lerOfx, lerCsv, limiteMei, tabela};
+/* Aviso do banco sobre boleto: tira emissor, valor e vencimento, se estiverem escritos. Devolve null se não for boleto a pagar. */
+function lerAviso(txt, em) {
+  const s = String(txt || '').replace(/[\u0000-\u001f\u00a0]+/g, ' ').replace(/ +/g, ' ').trim().slice(0, 500);
+  if (!/\bboletos?\b|\bDDA\b/i.test(s)) return null;
+  if (/\b(foi|est[aá]) pag[oa]\b|pag(ou|amos) |pagamento (de boleto )?(foi )?(realizad|confirmad|efetuad|aprovad|agendad)|comprovante|voc[eê] (emitiu|gerou|recebeu um pagamento)|seu cliente|parcel[ae]|cashback|empr[eé]stimo|pague (seus |qualquer |um |o )?boletos? (com|no|pelo|usando|em at[eé])|cancelad|baixad[oa]/i.test(s)) return null;
+  const mv = /R\$ ?(\d{1,3}(?:\.\d{3})+,\d\d|\d+,\d\d|\d{1,3}(?:\.\d{3})+|\d+)(?!\d)/.exec(s), v = mv ? parseFloat(mv[1].replace(/\./g, '').replace(',', '.')) : 0;
+  if (!v && !/nov[oa]s?|registrad|emitid|cheg(ou|aram)|encontr|venc|receb|pendente|identific|a pagar|dispon[ií]ve|em seu nome|no seu (cpf|cnpj|nome)/i.test(s)) return null;
+  const h = new Date(em + 'T12:00'), f = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; let d = '', m;
+  if (m = /\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}|\d\d))?\b(?!,)/.exec(s.replace(mv ? mv[0] : /$^/, ' '))) { let y = m[3] ? +(m[3].length < 3 ? '20' + m[3] : m[3]) : h.getFullYear(); const x = new Date(y, m[2] - 1, +m[1], 12); if (!m[3] && x < h - 864e5 * 60) x.setFullYear(y + 1); if (x.getMonth() === m[2] - 1) d = f(x); }
+  else if (m = /\b(\d{1,2}) de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*/i.exec(s)) { const x = new Date(h.getFullYear(), 'janfevmarabrmaijunjulagosetoutnovdez'.indexOf(m[2].toLowerCase()) / 3, +m[1], 12); if (x < h - 864e5 * 60) x.setFullYear(x.getFullYear() + 1); d = f(x); }
+  else if (/venc\w* (é )?amanh[aã]/i.test(s)) { const x = new Date(h); x.setDate(x.getDate() + 1); d = f(x); } else if (/venc\w* (é )?hoje/i.test(s)) d = f(h);
+  const lim = s.replace(/R\$ ?[\d.,]*\d/g, ' | ').replace(/\b\d{1,2}[\/.]\d{1,2}([\/.]\d{2,4})?\b/g, ' | ').replace(/ +/g, ' '), NAO = /^(cpf|cnpj|dda|boletos?|r\$|valor|venc\w*|hoje|amanh[aã]|pagamento|conta|app|abra|toque|confira|veja|voc[eê]|seu|sua|nov[oa]|nubank|inter|ita[uú]|bradesco|santander|caixa|banco|c6|picpay)\b/i; let e = '';
+  for (const r of [/(?:benefici[aá]rio|emissor|cedente|emitid[oa] por|enviad[oa] por|registrad[oa] por|cobran[cç]a de|empresa):? +([^|,;!?:]{2,60})/i, /boletos? (?:novo )?(?:\| )?(?:d[aeo]|por) +(?!\|)([^|,;!?:]{2,60})/i, /\| ?(?:d[aeo]|para|por) +([^|,;!?:]{2,60})/i, /^([A-ZÀ-Ý][^|,;!?:]{1,50}?) (?:emitiu|registrou|enviou|gerou)/, /[.!:] +([A-ZÀ-Ý][^|,;!?:]{1,50}?) (?:no valor|com venc|\|)/]) { const q = r.exec(lim); if (!q) continue; const n = q[1].split(/ (?:no valor|com venc|que venc|venc\w*|em seu|no seu|para voc|foi|cheg\w+|est[aá]|em aberto|dispon\w+|registrad\w*|no dia|dia|at[eé]|no|na) |\. |\.$| - | • /i)[0].replace(/[ .\-•]+(no valor|com|e|de|que vence|vence)?$/i, '').trim(); if (n.length > 1 && !NAO.test(n) && /^[A-ZÀ-Ý0-9]/.test(n)) { e = n.slice(0, 50); break; } }
+  return {e, v: v > 0 && v < 1e7 ? v : 0, d};
+}
+if (typeof module !== 'undefined') module.exports = {lerAviso, validaTrib, trocaTrib, usaAno, dasMei, regimes, inssAut, ATV, tb: () => TB, inssMes, irMes, simples, lerBoleto, acharBoleto, mod10, soma11, percentual, projetaCarteira, projeta, limpa, digest, R, irAnual, folgaSemIr, mei, rende, numero, lerOfx, lerCsv, limiteMei, tabela};

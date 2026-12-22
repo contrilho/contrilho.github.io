@@ -1,7 +1,7 @@
 {
- "v": 16,
- "nome": "3.3",
- "texto": "Boleto copiado no app do banco é reconhecido sozinho.",
- "arquivo": "Contrilho-3.3.apk",
- "sha": "6351f764cefa27a9bbfd11d66a5517a43ea0b5bdd02401ac00275ef14cd50cbe"
+ "v": 17,
+ "nome": "3.4",
+ "texto": "Avisos de boleto novo, de investimento que vence e resumo da semana, com 6 sons para escolher.",
+ "arquivo": "Contrilho-3.4.apk",
+ "sha": "1ac54c0f40ecfb9151086bab1a77559b23ba2674df390d7b63b559061647fe89"
 }
