@@ -7,7 +7,12 @@ const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7
 const IC = {casa: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', banco: 'M3 9 12 4l9 5v2H3zM5 12v6M10 12v6M14 12v6M19 12v6M3 20h18', imp: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3', inv: 'M4 19V5M4 19h17M7 15l4-5 3 3 6-7', robo: 'M12 3v3M6 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM9 11v1M15 11v1M9 15h6', olho: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', nota: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', seta: 'M4 8h14l-4-4M20 16H6l4 4', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', graf: 'M5 20V10M12 20V4M19 20v-7', eu: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 4-7 8-7s7 2 8 7'};
 const GR = [['Início', 'casa', [['inicio','Início']]], ['Bancos', 'banco', [['contas','Minhas contas'],['plano','Plano do mês'],['boletos','Boletos'],['extratos','Extratos'],['separa','CNPJ ou CPF?'],['fixas','Contas fixas'],['relat','Relatórios']]], ['Impostos', 'imp', [['imposto','Quanto vou pagar'],['entenda','Entenda'],['retirada','CNPJ para CPF'],['das','Guia DAS'],['notas','Notas'],['declarar','Declarar'],['anual','Relatório do ano']]], ['Investir', 'inv', [['investir','Investimentos'],['metas','Metas'],['consultor','Consultores']]], ['Eu', 'eu', [['dados','Meus dados'],['amigos','Mandar para amigos']]]];
 // Quem não tem MEI não vê nada de CNPJ
-const SO = () => S.perfil.mei === 'nao', ME = () => S.perfil.mei === 'me', SOMEI = () => SO() ? ['separa', 'retirada', 'das', 'notas'] : ME() ? ['retirada', 'das'] : [], menus = () => { const f = SOMEI(); return GR.map(([n, i, l]) => [n, i, l.filter(([k]) => !f.includes(k))]); };
+const SO = () => S.perfil.mei === 'nao', ME = () => S.perfil.mei === 'me', SOMEI = () => SO() ? ['separa', 'retirada', 'das', 'notas'] : ME() ? ['retirada', 'das'] : [];
+// Lado escolhido: '' (os dois), 'pf' (só CPF) ou 'pj' (só CNPJ). Só CPF nunca tem lado.
+const SIDE = {imposto: 'pj', entenda: 'pj', retirada: 'pj', das: 'pj', notas: 'pj', declarar: 'pj', anual: 'pj', separa: 'pj', metas: 'pf'};
+const LADO = () => SO() ? '' : (vis || '');
+const veLado = k => { const d = LADO(); return !d || !SIDE[k] || SIDE[k] === d; };
+const menus = () => { const f = SOMEI(); return GR.map(([n, i, l]) => [n, i, l.filter(([k]) => !f.includes(k) && veLado(k))]).filter(g => g[2].length); };
 const USOS = () => [['sim', 'Tenho MEI'], ['me', 'Tenho empresa'], ['nao', 'Só uso CPF']].map(([k, n]) => `<button class="b ${(S.perfil.mei || 'sim') === k ? '' : 's'}" data-mei="${k}" aria-pressed="${(S.perfil.mei || 'sim') === k}">${n}</button>`).join('');
 const CAT = {
   pj: {e: {com:'Venda de produtos',ser:'Serviço prestado',pas:'Transporte de passageiros',naorec:'Entrada que não é venda',trans:'Entre minhas contas'}, s: {desp:'Despesa do negócio',das:'Guia DAS',ret:'Retirada para o CPF',inv:'Investimento',trans:'Entre minhas contas',pess:'Gasto pessoal pago no CNPJ'}},
@@ -338,7 +343,7 @@ contas() {
   for (const c of S.contas.l) { const b = c.nome.replace(/ cartão$/, ''), k = c.tit + '|' + b; if (!gs.has(k)) gs.set(k, {b, tit: c.tit, l: []}); gs.get(k).l.push(c); }
   const g = [...gs.values()].map(x => { const on = x.l.filter(c => c.pl && c.at), at = on.map(c => c.at).sort().pop(); return {...x, at, st: at ? dias(at.slice(0, 10), hoje()) > 3 ? 1 : 2 : x.l.some(c => c.pl) ? 0 : 3}; }), lig = g.filter(x => x.st === 1 || x.st === 2).length, soma = l => l.filter(c => c.pl && c.at && !c.card).reduce((q, c) => q + real(c), 0);
   const TP = {cc: 'Conta corrente', poup: 'Poupança', glob: 'Conta global'}, B = x => `<article class="bco"><h3><span class="mono" aria-hidden="true">${esc(x.b[0])}</span>${esc(x.b)}</h3><p class="st s${x.st}">${['Desligado.' + (x.l.some(c => n[c.id]) ? ' O histórico continua guardado.' : ''), 'Sem atualizar desde ' + dbr((x.at || '').slice(0, 10)) + '. Confira no Meu Pluggy.', 'Ligado. Banco atualizado em ' + (x.at ? new Date(x.at).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) : ''), 'Por arquivo. Você importa o extrato.'][x.st]}</p><label class="dono">Esta conta é do <select data-tit="${x.l.map(c => c.id).join(',')}"><option value="pf">CPF</option><option value="pj" ${x.tit === 'pj' ? 'selected' : ''}>CNPJ</option></select></label>${x.l.map((c, i) => { const f = fluxo([c.id], mc), v = x.l.filter(o => !o.card && (o.tp || 'cc') === (c.tp || 'cc')), nm = c.card ? 'Cartão de crédito' : TP[c.tp || 'cc'] + (v.length > 1 ? ' ' + (v.indexOf(c) + 1) : ''); return `<div class="br"><span>${nm}<br><small>${c.card && c.at ? 'fatura' + (c.lim ? ', limite de ' + br(c.lim) : '') + '. ' : ''}${n[c.id] ? `${n[c.id]} lançamento${n[c.id] > 1 ? 's' : ''}, último em ${dbr(ul[c.id])}` : 'sem lançamentos'}</small></span><b class="gr">${c.pl && c.at ? br(c.card ? c.saldo : real(c)) : ''}</b></div>${n[c.id] ? `<div class="es"><div><small>${c.card ? 'Pagamentos e estornos' : 'Entrou'}</small><b>${br(f.e)}</b></div><div><small>${c.card ? 'Compras' : 'Saiu'}</small><b>${br(f.s)}</b></div><button class="b x" data-verc="${c.id}" data-m="${mc}">Ver tudo</button></div>` : ''}`; }).join('')}</article>`;
-  const parte = (tit, nome) => { const l = g.filter(x => x.tit === tit).sort((a, b) => (a.st === 0) - (b.st === 0)); return l.length ? `<section><h2>${nome}: ${br(soma(l.flatMap(x => x.l)))} em conta</h2><div class="bcos">${l.map(B).join('')}</div></section>` : ''; };
+  const parte = (tit, nome) => { if (LADO() && tit !== LADO()) return ''; const l = g.filter(x => x.tit === tit).sort((a, b) => (a.st === 0) - (b.st === 0)); return l.length ? `<section><h2>${nome}: ${br(soma(l.flatMap(x => x.l)))} em conta</h2><div class="bcos">${l.map(B).join('')}</div></section>` : ''; };
   return `<section><h1>${lig ? `${lig} banco${lig > 1 ? 's' : ''} ligado${lig > 1 ? 's' : ''}` : g.length ? 'Nenhum banco ligado' : 'Você ainda não tem contas aqui'}</h1><p>${g.length ? 'O valor em conta não soma a fatura do cartão nem os investimentos.' : 'Autorize o banco uma vez no Meu Pluggy e ele aparece aqui.'}</p><div class="row"><button class="b" data-a="sinc" ${sinc || !mcp || NAT && !NAT.temChave() ? 'disabled' : ''}>Atualizar bancos</button><button class="b s" data-ir="extratos">${g.length ? 'Ligar ou importar outra' : 'Adicionar conta'}</button></div><p class="mut" id="sinc" role="status" style="margin-top:8px">${esc(sinc)}</p>${g.length ? `<label class="dono">Entradas e saídas de <select id="mc">${ms.map(m => `<option value="${m}" ${m === mc ? 'selected' : ''}>${MES[+m.slice(5) - 1]} de ${m.slice(0, 4)}</option>`).join('')}</select></label>` : ''}</section>${parte('pj', 'CNPJ')}${parte('pf', 'CPF')}`;
 },
 imposto() { return telaImposto(); },
@@ -616,12 +621,21 @@ function linha(x) {
 const ic = (k, n = 24) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 function render(topo) {
   usaAno(ano, S.perfil.cam);
-  if (SOMEI().includes(aba)) aba = 'inicio'; if ((SO() || ME()) && sub === 'cnpj') sub = 'cpf'; if (SO() && vis === 'pj') vis = '';
+  if (SOMEI().includes(aba) || !veLado(aba)) aba = 'inicio'; if ((SO() || ME()) && sub === 'cnpj') sub = 'cpf'; if (SO() && vis === 'pj') vis = '';
   const M = menus(), gr = M.find(g => g[2].some(([k]) => k === aba)), nb = g => `<button data-ir="${g[2][0][0]}" class="${g[1] === 'eu' ? 'sodesk' : ''}" ${g === gr ? 'aria-current="page"' : ''}>${ic(g[1])}<span>${g[0]}</span></button>`;
   $('#nav').innerHTML = M.slice(0, 2).map(nb).join('') + `<button data-a="abrep" class="rb">${ic('robo', 28)}<span>Robô</span></button>` + M.slice(2).map(nb).join('');
   $('#anoL').hidden = gr[0] !== 'Impostos'; $('#subnav').innerHTML = gr[2].length > 1 ? gr[2].map(([k, n]) => `<button data-ir="${k}" ${k === aba ? 'aria-current="page"' : ''}>${n}</button>`).join('') : ''; $('#subnav').hidden = gr[2].length < 2;
-  $('#main').innerHTML = T[aba](); { const f = SOMEI(); if (f.length) document.querySelectorAll('#main [data-ir]').forEach(b => f.includes(b.dataset.ir) && b.remove()); } robo(); if (topo) { scrollTo(0, 0); $('#subnav [aria-current]')?.scrollIntoView({inline: 'center', block: 'nearest'}); }
+  $('#main').innerHTML = T[aba](); { const f = SOMEI(); document.querySelectorAll('#main [data-ir]').forEach(b => { const k = b.dataset.ir; if (f.includes(k) || !veLado(k)) b.remove(); }); } robo(); if (topo) { scrollTo(0, 0); $('#subnav [aria-current]')?.scrollIntoView({inline: 'center', block: 'nearest'}); }
   if (demo) $('#aviso').innerHTML = 'Dados de exemplo, nada é salvo. <button class="b x" data-a="fimdemo" style="color:#111;border-color:#111">Sair do exemplo</button>';
+}
+// Escolher o lado ao entrar, como no banco. Dá para trocar depois na tela inicial.
+function escolheLado() {
+  const d = $('#dlg'); if (d.open || SO()) return;
+  d.innerHTML = `<form method="dialog"><h2>Como quer usar o app?</h2><p>Dá para ver tudo junto ou focar num lado só. Você troca quando quiser lá na tela inicial.</p><div class="row" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:6px">
+    <button class="b" data-lado="">Os dois: CPF e CNPJ</button>
+    <button class="b s" data-lado="pf">Só CPF (pessoal)</button>
+    <button class="b s" data-lado="pj">Só CNPJ (empresa)</button></div></form>`;
+  d.showModal();
 }
 // Refaz a conta depois que a pessoa sai do campo, sem tirar o cursor do próximo
 let rf; const refaz = () => { clearTimeout(rf); rf = setTimeout(() => { const a = document.activeElement, i = a?.id, v = a?.value, ab = [...document.querySelectorAll('.ent')].map(d => d.open); render(); document.querySelectorAll('.ent').forEach((d, n) => { d.open = ab[n]; }); const n = i && document.getElementById(i); if (n && n.tagName === 'INPUT') { n.focus({preventScroll: true}); if (v != null && n.value !== v) n.value = v; } }, 250); };
@@ -799,7 +813,7 @@ async function forcaBancos() {
   await sincroniza();
 }
 function bancosH() {
-  const l = S.contas.l.filter(c => c.pl), h = S.perfil.sinc ? new Date(S.perfil.sinc) : null;
+  const l = S.contas.l.filter(c => c.pl && (!LADO() || (c.tit || 'pf') === LADO())), h = S.perfil.sinc ? new Date(S.perfil.sinc) : null;
   return `<h2>Bancos conectados</h2>${l.length ? l.map(c => `<div class="br"><span><b>${esc(c.nome)}</b> <select data-tit="${c.id}" aria-label="De quem é ${esc(c.nome)}" style="min-height:36px;padding:3px 8px"><option value="pf">CPF</option><option value="pj" ${c.tit === 'pj' ? 'selected' : ''}>CNPJ</option></select> <small>${!c.at ? 'desconectado, histórico guardado' : c.card ? 'fatura em aberto' + (c.lim ? ', limite de ' + br(c.lim) : '') : 'saldo'}</small></span><b>${br(c.saldo)}</b>${c.card && c.lim ? `<div class="bar am"><i style="width:${Math.min(100, Math.max(0, c.saldo / c.lim * 100))}%"></i></div>` : ''}</div>`).join('') : '<p>Autorize o banco uma vez no Meu Pluggy. Depois o app puxa saldo, extrato, cartão e investimentos sozinho, só para leitura.</p>'}
   ${bancoPend.length ? `<div class="av am"><div><p><b>Banco sem aparecer?</b></p>${bancoPend.map(b => `<p>${esc(b.nome)}: ${esc(statusBanco(b.status))}.</p>`).join('')}<p class="mut">Abra o Meu Pluggy, termine a conexão desse banco (às vezes pede um código do app do banco) e volte aqui para Atualizar.</p></div></div>` : ''}
   <p class="mut" id="sinc" role="status">${sinc ? esc(sinc) : h ? `App atualizado em ${h.toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}. Ele se atualiza sozinho quando você abre. A Pluggy busca novidades no banco cerca de uma vez por dia.` : ''}</p>
@@ -921,7 +935,8 @@ document.addEventListener('click', e => {
   if (d.q) return perguntar(d.q);
   if (d.mesp) { mesP = d.mesp; return render(); }
   if (d.dono) { const t = acha(d.i), c = conta(t.c), n = mesmo(t.t), ms = new Set(); let q = 0; if (n) S.regras.m[digest(c.tit + n)] = d.dono; for (const o of n ? todas() : [t]) if (o === t || o.v < 0 && mesmo(o.t) === n && conta(o.c)?.tit === c.tit && !['trans', 'ret', 'das', 'inv'].includes(o.k)) { if (d.dono !== 'outs' || o === t && o.k === 'mdesp') o.k = d.dono; o.r = 0; ms.add(o.d.slice(0, 7)); q++; } for (const m of ms) salvar('tx-' + m); salvar('regras'); render(); return toast(q > 1 ? `Separei ${q} pagamentos com esse nome` : 'Separado'); }
-  if (d.vis != null) { vis = d.vis; return render(); }
+  if (d.vis != null) { vis = d.vis; if (!SO()) { S.perfil.lado = vis; salvar('perfil'); } return render(); }
+  if (d.lado != null) { vis = d.lado; S.perfil.lado = vis; salvar('perfil'); $('#dlg').close(); return render(1); }
   if (d.pct) { pct = +d.pct; return render(); }
   if (d.dias) { rel.d = +d.dias; return render(); }
   if (d.cola) return cola(d.cola);
@@ -1036,7 +1051,9 @@ async function comecar(h) {
     const cru = {tx: {}}; for (const x of sn.docs) { const v = JSON.parse(JSON.stringify(x.data())); if (x.id.startsWith('tx-')) cru.tx[x.id.slice(3)] = v.l; else cru[x.id] = v; }
     if (sn.metadata?.fromCache && !sn.docs.length) throw 0; S = peneira(cru); col = c; for (const m in S.tx) { let q = 0; for (const t of S.tx[m]) if (t.r && t.v < 0 && t.k === 'desp' && conta(t.c)?.tit === 'pj' && dono(t.t).d !== 'n') { t.k = 'pess'; q = 1; } if (q) salvar('tx-' + m); }
   } catch { faixa(le() ? 'Seus dados estão neste aparelho, trancados com senha.' : 'Você está sem conta de armazenamento aqui. Escolha onde guardar antes de importar extratos.', 1); }
+  if (!SO()) vis = S.perfil.lado || '';
   render(); pronto = true; tenta(); procuraNova().then(n => { if (n && aba === 'inicio' && !$('#dlg').open) render(); }).catch(() => {});
+  if (!SO() && S.perfil.lado == null && !demo && !$('#dlg').open) setTimeout(escolheLado, 500);
   if (NAT && !NAT.fixado() && ABRE.on('pedefixa')) setTimeout(() => { const d = $('#dlg'); if (d.open) return; ABRE.poe('pedefixa', false); d.innerHTML = '<form method="dialog"><h2>Colocar o Contrilho na tela inicial?</h2><p>O ícone fica junto dos seus outros apps.</p><div class="row"><button class="b" data-a="fixa">Colocar</button><button class="b x">Agora não</button></div></form>'; d.showModal(); }, 4900);
 }
 const H = window.claude?.hot; H?.snapshot?.(() => ({aba, sub, ano, rasc})); H?.ready ? H.ready(comecar) : comecar(H?.data);

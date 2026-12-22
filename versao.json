@@ -1,7 +1,7 @@
 {
- "v": 24,
- "nome": "3.11",
- "texto": "Puxar agora do banco: um botão pede uma busca nova no banco na hora, e o app pode puxar sozinho uma vez por dia. Antes ele só relia o que a Pluggy já tinha.",
- "arquivo": "Contrilho-3.11.apk",
- "sha": "3fabd9ce7045d635a6e338bea6f9b177c29da8bdd1f0859aae6ff51f3ed8759f"
+ "v": 25,
+ "nome": "3.12",
+ "texto": "CPF e CNPJ separados: ao entrar você escolhe ver tudo, só CPF ou só CNPJ, e o app fica enxuto no lado escolhido (dá pra trocar na tela inicial). Fica lembrado.",
+ "arquivo": "Contrilho-3.12.apk",
+ "sha": "36422fd9e2072dcfb172f21900c4457ed45052228a59f7ccd90d12bba65b16c8"
 }
