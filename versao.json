@@ -1,7 +1,7 @@
 {
- "v": 20,
- "nome": "3.7",
- "texto": "Esqueceu a senha? Agora tem código de recuperação, que você manda para o seu Gmail.",
- "arquivo": "Contrilho-3.7.apk",
- "sha": "32c8c1cce74cb62338240aa05541c3facd2f89e072f0d2977cfd5e954cae26cc"
+ "v": 21,
+ "nome": "3.8",
+ "texto": "Boletos mais simples: copie o código no banco e o app reconhece.",
+ "arquivo": "Contrilho-3.8.apk",
+ "sha": "1d84fcc821e8ecc7c3ffe1d0661e58c6696d3bfe382ec05377da989bedac8d7f"
 }
