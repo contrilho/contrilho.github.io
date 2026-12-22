@@ -1,7 +1,7 @@
 {
- "v": 12,
- "nome": "2.9.1",
- "texto": "Aba Boletos, cobrança do plano com jeitos de guardar, e opções para empresa ou só CPF.",
- "arquivo": "Contrilho-2.9.1.apk",
- "sha": "45f409b91b7421dda9abad3012a604ba5d13139e7498a4a95ada40c0a5e27239"
+ "v": 13,
+ "nome": "3.0",
+ "texto": "Boleto no nome de outra pessoa, edição de boletos e envio da lista do mês.",
+ "arquivo": "Contrilho-3.0.apk",
+ "sha": "77ca1a9ec4d8b14d8f25a421c35efbdf7e8216211ac525f4acf224e65a77fc1d"
 }

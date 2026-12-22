@@ -1,6 +1,6 @@
 /* Contrilho no iPhone: faz o papel que o Android faz no outro app. Os dados ficam no aparelho, cifrados com uma chave que o navegador não deixa copiar. */
 {
-const VER = '2.9.1', LINK = 'https://contrilho.github.io/', q = s => document.querySelector(s), volta = (i, v) => window.__volta(i, v);
+const VER = '3.0', LINK = 'https://contrilho.github.io/', q = s => document.querySelector(s), volta = (i, v) => window.__volta(i, v);
 const PLUGGY = /^(\/(accounts|investments|identity)\?itemId=[0-9a-f-]{36}(&pageSize=500)?|\/items\/[0-9a-f-]{36}|\/v2\/transactions\?[A-Za-z0-9=&%._~+-]{1,1500})$/;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, dentro = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const tela = h => { q('#main').innerHTML = h; for (const s of ['#nav', '#fab', '#olho', '#euB', 'footer']) q(s).style.display = 'none'; };
