@@ -1,7 +1,7 @@
 {
- "v": 32,
- "nome": "3.19",
- "texto": "Puxar agora do banco: tirei um cabeçalho extra que fazia a Pluggy recusar o pedido, e agora o app mostra o motivo exato se o banco recusar.",
- "arquivo": "Contrilho-3.19.apk",
- "sha": "30b47450352cbacf390fc36c97e6db713dbe744311d8a0cfcd43714d81640fe0"
+ "v": 33,
+ "nome": "3.20",
+ "texto": "Deixei claro que a Pluggy atualiza uma vez por dia, com uma barrinha '1 de 1 hoje' mostrando a última e a próxima atualização. Removi o 'Puxar agora', que a Pluggy não permite em contas do Meu Pluggy grátis.",
+ "arquivo": "Contrilho-3.20.apk",
+ "sha": "668993c3ac75c5370b154789210bc3c7fff0688ed9e4a2560ef6b5aa25f118d4"
 }
