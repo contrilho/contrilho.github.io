@@ -1,7 +1,7 @@
 {
- "v": 10,
- "nome": "2.8",
- "texto": "Novo modo para quem só usa CPF e endereço novo: contrilho.github.io",
- "arquivo": "Contrilho-2.8.apk",
- "sha": "6030da94280ab67ddeae18db64c5604a595ede8d5561c92503f5db9e90105565"
+ "v": 11,
+ "nome": "2.9",
+ "texto": "Aba Boletos, cobrança do plano com jeitos de guardar, e opções para empresa ou só CPF.",
+ "arquivo": "Contrilho-2.9.apk",
+ "sha": "22215c153595dfab11caaf1368142629c64f7ba9d1c04d5b2bbfdfd39641ea1e"
 }

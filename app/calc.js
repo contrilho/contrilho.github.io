@@ -137,4 +137,18 @@ function lerCsv(t) {
     return {d: lerData(p[D] || ''), v, t: p[T] || 'Sem descrição', f: I >= 0 ? p[I] : ''}; }).filter(x => x.d && x.v);
   return {itens, saldo: null};
 }
-if (typeof module !== 'undefined') module.exports = {percentual, projetaCarteira, projeta, limpa, digest, R, irAnual, folgaSemIr, mei, rende, numero, lerOfx, lerCsv, limiteMei, tabela};
+/* Boleto: confere os dígitos e lê valor e vencimento. 47 números é de banco; 48 é conta de luz, água, imposto. */
+const mod10 = s => { let q = 0; [...s].reverse().forEach((c, i) => { const n = +c * (i % 2 ? 1 : 2); q += n > 9 ? n - 9 : n; }); return (10 - q % 10) % 10; };
+const soma11 = s => { let q = 0, p = 2; for (const c of [...s].reverse()) { q += +c * p; p = p === 9 ? 2 : p + 1; } return q % 11; };
+function lerBoleto(txt, hj = new Date()) {
+  let s = String(txt).replace(/\D/g, ''); if (s.length === 47) {
+    if (mod10(s.slice(0, 9)) !== +s[9] || mod10(s.slice(10, 20)) !== +s[20] || mod10(s.slice(21, 31)) !== +s[31]) return null;
+    const c = s.slice(0, 4) + s.slice(33) + s.slice(4, 9) + s.slice(10, 20) + s.slice(21, 31), g = 11 - soma11(c); if ((g > 9 ? 1 : g) !== +s[32]) return null;
+    const f = +s.slice(33, 37), v = +s.slice(37) / 100; let d = ''; if (f >= 1000) { const a = new Date(1997, 9, 7 + f, 12), b = new Date(2025, 1, 22 + f - 1000, 12), x = Math.abs(a - hj) < Math.abs(b - hj) ? a : b; d = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
+    return {lin: s, v, d};
+  }
+  if (s.length === 48 && s[0] === '8') { const onze = '89'.includes(s[2]), dv = b => { if (!onze) return mod10(b); const r = soma11(b); return r < 2 ? 0 : 11 - r; }; let c = ''; for (let i = 0; i < 4; i++) { const b = s.slice(i * 12, i * 12 + 11); if (dv(b) !== +s[i * 12 + 11]) return null; c += b; } return {lin: s, v: '68'.includes(s[2]) ? +c.slice(4, 15) / 100 : 0, d: ''}; }
+  return null;
+}
+const acharBoleto = t => { for (const r of [/\d{5}[. ]?\d{5}\s*\d{5}[. ]?\d{6}\s*\d{5}[. ]?\d{6}\s*\d\s*\d{14}/g, /8\d{10}[- ]?\d\s*\d{11}[- ]?\d\s*\d{11}[- ]?\d\s*\d{11}[- ]?\d/g]) for (const m of String(t).match(r) || []) { const b = lerBoleto(m); if (b) return b.lin; } return ''; };
+if (typeof module !== 'undefined') module.exports = {lerBoleto, acharBoleto, mod10, soma11, percentual, projetaCarteira, projeta, limpa, digest, R, irAnual, folgaSemIr, mei, rende, numero, lerOfx, lerCsv, limiteMei, tabela};
