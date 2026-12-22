@@ -55,20 +55,23 @@ if (!window.__erroCofre && (tem || LS.l('ct-aceite') !== POL)) window.__entrada 
 /* Com senha, tranca sozinho depois de 5 minutos fora. */
 { let saiu = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { saiu = Date.now(); return; } const oc = document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName || ''); if (oc) { saiu = Date.now(); return; } if (ch && saiu && Date.now() - saiu > 3e5) location.reload(); }); }
 const itens = {}; let feito = 0;
-async function carrega() { if (Date.now() - feito < 6e4) return; for (const k in itens) delete itens[k]; for (const i of JSON.parse(P.itens())) { itens[i] = await pl('/items/' + i); await le(i); } feito = Date.now(); }
+async function carrega() { if (Date.now() - feito < 6e4) return; for (const o of [itens, contas, info]) for (const k in o) delete o[k];
+  for (const i of JSON.parse(P.itens())) { try { itens[i] = await pl('/items/' + i); } catch (e) { itens[i] = {id: i, status: e && e.code === 'chave' ? 'CHAVE' : 'ERRO'}; } try { await le(i); } catch { contas[i] = contas[i] || []; if (!info[i]) info[i] = {pj: false, n: 'Banco ' + i.slice(0, 4)}; } }
+  feito = Date.now(); }
 // O item do Meu Pluggy pode chegar sem o nome do banco: descubro pela própria conta. Do CPF ou CNPJ só fica "é empresa ou não".
 const COMPE = {'001':'Banco do Brasil','033':'Santander','077':'Inter','085':'Ailos','102':'XP','104':'Caixa','197':'Stone','237':'Bradesco','260':'Nubank','290':'PagBank','323':'Mercado Pago','336':'C6 Bank','341':'Itaú','348':'XP Banking','380':'PicPay','403':'Cora','422':'Safra','208':'BTG Pactual','637':'Sofisa Direto','748':'Sicredi','756':'Sicoob'};
 const NOMES = [[/\bnu ?(pagamentos|financeira|bank|conta)/i,'Nubank'],[/mercado ?pago/i,'Mercado Pago'],[/\binter\b/i,'Inter'],[/\bxp\b/i,'XP Banking'],[/bradesco/i,'Bradesco'],[/ita[uú]/i,'Itaú'],[/santander/i,'Santander'],[/caixa econ/i,'Caixa'],[/banco do brasil/i,'Banco do Brasil'],[/sicredi/i,'Sicredi'],[/sicoob/i,'Sicoob'],[/picpay/i,'PicPay'],[/\bc6\b/i,'C6 Bank'],[/sofisa/i,'Sofisa Direto'],[/pagseguro|pagbank/i,'PagBank'],[/\bbtg\b/i,'BTG Pactual'],[/ailos|viacredi/i,'Ailos']];
 const cnpj = v => String(v || '').replace(/\D/g, '').length === 14, contas = {}, info = {};
 async function le(i) {
-  const l = contas[i] = lista(await pl('/accounts?itemId=' + i)), cn = String(itens[i]?.connector?.name || ''); let pj = /empresa|\bpj\b|business/i.test(cn) || l.some(c => cnpj(c.taxNumber) || /\d{2}\.?\d{3}\.?\d{3}/.test(c.owner || ''));
+  let l; try { l = contas[i] = lista(await pl('/accounts?itemId=' + i)); } catch { l = contas[i] = []; }
+  const cn = String(itens[i]?.connector?.name || ''); let pj = /empresa|\bpj\b|business/i.test(cn) || l.some(c => cnpj(c.taxNumber) || /\d{2}\.?\d{3}\.?\d{3}/.test(c.owner || ''));
   if (!pj && !l.some(c => String(c.taxNumber || '').replace(/\D/g, '').length === 11)) try { const d = await pl('/identity?itemId=' + i); pj = /cnpj/i.test(d.documentType || '') || cnpj(d.document) || cnpj(d.taxNumber); } catch {}
   let n = cn; if (!n || /pluggy/i.test(n)) { n = ''; for (const c of [...l].sort((a, b) => (a.type === 'CREDIT') - (b.type === 'CREDIT'))) { n = COMPE[String(c.bankData?.transferNumber || '').slice(0, 3)] || NOMES.find(x => x[0].test(`${c.name} ${c.marketingName || ''}`))?.[1]; if (n) break; } n ||= 'Banco ' + i.slice(0, 4); }
   info[i] = {pj, n: pj && !/empresa|\bpj\b/i.test(n) ? n + ' Empresas' : n}; return l;
 }
 const nome = i => info[i]?.n || itens[i]?.connector?.name || 'Banco';
 const F = {
-  list_connections: async () => { feito = 0; await carrega(); return {connections: Object.values(itens).map(i => ({id: i.id, institution: nome(i.id), pj: !!info[i.id]?.pj, status: i.status, lastUpdatedAt: i.lastUpdatedAt}))}; },
+  list_connections: async () => { feito = 0; await carrega(); return {connections: Object.keys(itens).map(k => ({id: itens[k].id || k, institution: nome(k), pj: !!info[k]?.pj, status: itens[k].status, contas: (contas[k] || []).length, lastUpdatedAt: itens[k].lastUpdatedAt}))}; },
   get_balances: async () => { await carrega(); const o = []; for (const i in itens) for (const {taxNumber, owner, number, ...c} of contas[i] || []) o.push({...c, pj: !!info[i]?.pj, itemId: i, institution: nome(i), automaticallyInvestedBalance: c.bankData?.automaticallyInvestedBalance, creditLimit: c.creditData?.creditLimit}); return {accounts: o}; },
   get_investments: async () => { await carrega(); const o = []; for (const i in itens) for (const v of lista(await pl('/investments?itemId=' + i + '&pageSize=500'))) o.push({...v, itemId: i, institution: nome(i)}); return {investments: o}; },
   search_transactions: async q => { const x = await pl('/v2/transactions?' + new URLSearchParams({accountId: q.accountId, dateFrom: q.from, ...(q.cursor ? {after: q.cursor} : {})})); return {transactions: lista(x), nextCursor: x.next ? new URLSearchParams(x.next.replace(/^[^?]*\?/, '')).get('after') : null}; }};

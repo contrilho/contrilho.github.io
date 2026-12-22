@@ -1,7 +1,7 @@
 {
- "v": 22,
- "nome": "3.9",
- "texto": "Correção: vincular bancos ficou estável. O app não fecha ao voltar do Meu Pluggy e guarda o que você já colou.",
- "arquivo": "Contrilho-3.9.apk",
- "sha": "a7c5ddd692fdccb804f4de3cc5a562c66ec3ce2e59ec51102abc2e27688a6b51"
+ "v": 23,
+ "nome": "3.10",
+ "texto": "Banco que não aparece: agora cada banco é independente e o app mostra o status de cada um (ex.: Sicoob esperando código no Meu Pluggy).",
+ "arquivo": "Contrilho-3.10.apk",
+ "sha": "112cc9b3eeabc488bdfc5901c47243146aed118f833c3538c1c3207f1e25cbf2"
 }

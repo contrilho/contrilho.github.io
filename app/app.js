@@ -704,7 +704,8 @@ async function leis(quieto) {
 }
 
 /* ---------- bancos por Open Finance ---------- */
-const PSV = 'Pluggy Passport'; let mcp = null, sinc = '';
+const PSV = 'Pluggy Passport'; let mcp = null, sinc = '', bancoPend = [];
+const statusBanco = s => ({UPDATING: 'ainda sincronizando, aguarde um pouco e atualize', LOGIN_ERROR: 'o login no banco falhou, reconecte no Meu Pluggy', WAITING_USER_INPUT: 'precisa de um código ou confirmação no app do banco', OUTDATED: 'a conexão venceu, reconecte no Meu Pluggy', MERGE_ERROR: 'reconecte esse banco no Meu Pluggy', ERRO: 'não consegui ler agora, tente de novo', CHAVE: 'confira as suas chaves da Pluggy'}[s] || 'ainda sem contas; termine a conexão no Meu Pluggy');
 function agenda() {
   if (!NAT || demo || !pronto) return; const l = [], y = new Date().getFullYear(), poeA = (d, t, x) => { if (d >= hoje() && l.length < 160) l.push({d, t, x}); };
   if (!SO() && !ME()) for (let i = -1; i < 12; i++) { const q = new Date(y, new Date().getMonth() + i, 1, 12), m = dasMes(q.getMonth() + 1, q.getFullYear()); if (m.pg || m.m < abreMes(m.y)) continue; const n = MES[m.m - 1], v = dia(m.venc), a = k => { const e = new Date(v); e.setDate(e.getDate() - k); return iso(e); };
@@ -737,7 +738,8 @@ async function sincroniza(quieto) {
   let n = 0, corte = 0;
   try {
     const cx = await chama('list_connections'), sal = await chama('get_balances'), bancos = Array.isArray(cx.connections) ? cx.connections : [], cs = (Array.isArray(sal.accounts) ? sal.accounts : []).filter(c => UUID(c.id));
-    if (!cs.length) throw {msg: 'Nenhum banco autorizado ainda no Meu Pluggy. Toque em Conectar mais bancos.'};
+    bancoPend = bancos.filter(b => !cs.some(c => c.itemId === b.id)).map(b => ({nome: b.institution || 'Banco', status: b.status}));
+    if (!cs.length) throw {msg: bancoPend.length ? 'Nenhum banco trouxe conta ainda. ' + bancoPend.map(b => b.nome + ' ' + statusBanco(b.status)).join('. ') + '.' : 'Nenhum banco autorizado ainda no Meu Pluggy. Toque em Conectar mais bancos.'};
     const lista = cs.map(c => { const card = c.type === 'CREDIT', i = 'p-' + c.id, v = conta(i), b = bancos.find(b => b.id === c.itemId), lim = +c.creditLimit || 0; const nome = `${c.institution || 'Banco'}${card ? ' cartão' : ''}`.slice(0, 40), o = v || {id: i, nome, tit: ehPJ(c, b) ? 'pj' : 'pf', pl: 1, ini: ''}; if (v && !v.fx && v.tit === 'pf' && ehPJ(c, b)) o._pj = 1; if (v && (o._pj || /pluggy/i.test(v.nome))) o.nome = nome; Object.assign(o, {card: card ? 1 : 0, saldo: +c.balance || 0, apl: +c.automaticallyInvestedBalance || 0, tp: c.currencyCode && c.currencyCode !== 'BRL' || /global|internacional|wise|nomad/i.test((c.name || '') + ' ' + (c.institution || '')) ? 'glob' : c.subtype === 'SAVINGS_ACCOUNT' ? 'poup' : 'cc', moe: /^[A-Z]{3}$/.test(c.currencyCode) ? c.currencyCode : 'BRL', lim, at: String(b?.lastUpdatedAt || '').slice(0, 30)}); o._i = o._t = c.itemId; if (!v) S.contas.l.push(o); return o; });
     for (const c of S.contas.l) if (c.pl && !lista.includes(c)) { c.at = ''; c.saldo = 0; c.ini = ''; }
     const lidos = [], reler = S.perfil.v !== 4, umAno = (() => { const d = new Date(); d.setDate(d.getDate() - 365); return iso(d); })(), mud = new Set();
@@ -765,13 +767,15 @@ async function sincroniza(quieto) {
     // retirada: saída do CNPJ importado que bate com entrada do banco conectado
     for (const m of mud) for (const t of S.tx[m] || []) if (t.v > 0 && !t.par && conta(t.c)?.pl && conta(t.c).tit === 'pf') { const q = todas().find(o => !o.par && o.v === -t.v && conta(o.c)?.tit === 'pj' && (o.k === 'ret' || S.perfil.eu && soNome(o.t) === S.perfil.eu || /pagamento|banco|corretora/i.test(soNome(o.t))) && Math.abs(dia(o.d) - dia(t.d)) <= 9e7); if (q) { q.k = t.k = 'ret'; q.r = t.r = 1; q.par = t.par = 1; mud.add(q.d.slice(0, 7)); } }
     for (const c of S.contas.l) delete c._t; S.perfil.banco = true; S.perfil.sinc = new Date().toISOString(); for (const m of mud) salvar('tx-' + m); for (const k of ['contas','invest','perfil']) salvar(k);
-    if (!quieto || n) toast(corte ? `${n} lançamentos novos. Ainda há mais: atualize de novo.` : n ? `${n} lançamentos novos dos seus bancos` : 'Bancos em dia, nada novo');
+    if (bancoPend.length) toast(bancoPend.map(b => `${b.nome}: ${statusBanco(b.status)}`).join('. '));
+    else if (!quieto || n) toast(corte ? `${n} lançamentos novos. Ainda há mais: atualize de novo.` : n ? `${n} lançamentos novos dos seus bancos` : 'Bancos em dia, nada novo');
   } catch (e) { for (const c of S.contas.l) { delete c._i; delete c._t; delete c._pj; } if (!quieto) toast(e?.msg || errB(e)); }
   sinc = ''; if (!$('#dlg').open && document.activeElement?.id !== 'perg') render();
 }
 function bancosH() {
   const l = S.contas.l.filter(c => c.pl), h = S.perfil.sinc ? new Date(S.perfil.sinc) : null;
   return `<h2>Bancos conectados</h2>${l.length ? l.map(c => `<div class="br"><span><b>${esc(c.nome)}</b> <select data-tit="${c.id}" aria-label="De quem é ${esc(c.nome)}" style="min-height:36px;padding:3px 8px"><option value="pf">CPF</option><option value="pj" ${c.tit === 'pj' ? 'selected' : ''}>CNPJ</option></select> <small>${!c.at ? 'desconectado, histórico guardado' : c.card ? 'fatura em aberto' + (c.lim ? ', limite de ' + br(c.lim) : '') : 'saldo'}</small></span><b>${br(c.saldo)}</b>${c.card && c.lim ? `<div class="bar am"><i style="width:${Math.min(100, Math.max(0, c.saldo / c.lim * 100))}%"></i></div>` : ''}</div>`).join('') : '<p>Autorize o banco uma vez no Meu Pluggy. Depois o app puxa saldo, extrato, cartão e investimentos sozinho, só para leitura.</p>'}
+  ${bancoPend.length ? `<div class="av am"><div><p><b>Banco sem aparecer?</b></p>${bancoPend.map(b => `<p>${esc(b.nome)}: ${esc(statusBanco(b.status))}.</p>`).join('')}<p class="mut">Abra o Meu Pluggy, termine a conexão desse banco (às vezes pede um código do app do banco) e volte aqui para Atualizar.</p></div></div>` : ''}
   <p class="mut" id="sinc" role="status">${sinc ? esc(sinc) : h ? `App atualizado em ${h.toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}. Ele se atualiza sozinho quando você abre. A Pluggy busca novidades no banco cerca de uma vez por dia.` : ''}</p>
   <div class="row"><button class="b" data-a="sinc" ${sinc || !mcp || NAT && !NAT.temChave() ? 'disabled' : ''}>${l.length ? 'Atualizar bancos' : 'Puxar meus bancos'}</button><a class="b s" href="https://meu.pluggy.ai">${NAT ? 'Abrir Meu Pluggy' : 'Conectar mais bancos'}</a>${NAT ? `<button class="b ${NAT.temChave() ? 'x' : ''}" data-a="chaves">${NAT.temChave() ? 'Trocar chaves' : 'Ligar meus bancos'}</button>${NAT.temChave() ? '<button class="b s" data-a="maisB">Adicionar outro banco</button>' : ''}` : ''}</div>${mcp ? '' : '<p class="mut" style="margin-top:8px">Os bancos ligam quando o app é aberto pelo Claude, com o conector Pluggy Passport ativo.</p>'}
   <p class="mut" style="margin-top:10px">No plano grátis cabem 5 conexões, somando CPF e CNPJ. Para as outras contas, importe o arquivo logo abaixo.</p>`;
