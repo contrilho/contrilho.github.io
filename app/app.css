@@ -60,5 +60,6 @@ header b{display:flex;align-items:center;gap:8px}header b svg{width:30px;height:
 
 .lig{padding-left:1.3em}.lig>li{margin:0 0 20px}.lig p{margin:2px 0 10px}.cola{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 [hidden]{display:none!important}
+.gv{font-size:34px;font-weight:800;line-height:1.15;margin:6px 0 12px}.gv small{display:block;font-size:16px;font-weight:400;line-height:1.45;margin-top:4px}
 
 body{padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}#abre{padding-top:max(24px,env(safe-area-inset-top))}.guia img{border-radius:20px}.guia li{margin:0 0 12px}.guia li p{margin:0}

@@ -1,7 +1,7 @@
 {
- "v": 13,
- "nome": "3.0",
- "texto": "Boleto no nome de outra pessoa, edição de boletos e envio da lista do mês.",
- "arquivo": "Contrilho-3.0.apk",
- "sha": "77ca1a9ec4d8b14d8f25a421c35efbdf7e8216211ac525f4acf224e65a77fc1d"
+ "v": 14,
+ "nome": "3.1",
+ "texto": "Imposto no CPF, MEI e empresa, relatório do ano para o contador em PDF e boleto no nome de outra pessoa.",
+ "arquivo": "Contrilho-3.1.apk",
+ "sha": "24b852738c12e7226764623f01f19e0cbbf06b16221ecf78265698faa6969f85"
 }

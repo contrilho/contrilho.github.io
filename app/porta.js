@@ -1,6 +1,6 @@
 /* Contrilho no iPhone: faz o papel que o Android faz no outro app. Os dados ficam no aparelho, cifrados com uma chave que o navegador não deixa copiar. */
 {
-const VER = '3.0', LINK = 'https://contrilho.github.io/', q = s => document.querySelector(s), volta = (i, v) => window.__volta(i, v);
+const VER = '3.1', LINK = 'https://contrilho.github.io/', q = s => document.querySelector(s), volta = (i, v) => window.__volta(i, v);
 const PLUGGY = /^(\/(accounts|investments|identity)\?itemId=[0-9a-f-]{36}(&pageSize=500)?|\/items\/[0-9a-f-]{36}|\/v2\/transactions\?[A-Za-z0-9=&%._~+-]{1,1500})$/;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, dentro = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const tela = h => { q('#main').innerHTML = h; for (const s of ['#nav', '#fab', '#olho', '#euB', 'footer']) q(s).style.display = 'none'; };
@@ -24,7 +24,7 @@ function ponte(dados) {
     pluggy: async (id, c) => { if (!ch || !PLUGGY.test(c)) return volta(id, '{"erro":401}'); let r; for (let n = 0; n < 2; n++) { r = await entra(); if (r) break; r = await rede('https://api.pluggy.ai' + c, {headers: {'X-API-KEY': token}}); if (!/^\{"erro":(401|403)\}$/.test(r)) break; token = ''; } volta(id, r); },
     bcb: async (id, s) => volta(id, [1, 432, 4389].includes(s) ? await rede(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${s}/dados/ultimos/1?formato=json`) : '{"erro":"serie"}'),
     copiar: s => navigator.clipboard?.writeText(s).catch(() => {}),
-    salvar: (nome, d) => { const f = new File([d], nome, {type: 'text/plain'}); (async () => { if (ios && navigator.canShare?.({files: [f]}) && await compartilha({files: [f]})) return volta(-2, true); const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); volta(-2, true); })(); },
+    salvar: (nome, d) => { const f = new File([d], nome, {type: /\.pdf$/.test(nome) ? 'application/pdf' : /\.csv$/.test(nome) ? 'text/csv' : 'text/plain'}); (async () => { if (ios && navigator.canShare?.({files: [f]}) && await compartilha({files: [f]})) return volta(-2, true); const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); volta(-2, true); })(); },
     temAviso: () => false, pedeAviso: () => volta(-4, false), desligaAviso() {}, avisos() {}, testaAviso() {}, travado: () => false, trava() {},
     mandaApp: async () => { if (!navigator.share || !await compartilha({title: 'Contrilho', text: 'Contrilho: suas contas numa tela só, com ou sem MEI', url: LINK})) navigator.clipboard?.writeText(LINK); },
     fixa: () => true, fixado: () => true, versao: () => VER, procura: id => setTimeout(() => volta(id, '{}'), 0), atualiza: id => setTimeout(() => volta(id, '{}'), 0),

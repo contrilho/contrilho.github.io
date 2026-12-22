@@ -137,6 +137,19 @@ function lerCsv(t) {
     return {d: lerData(p[D] || ''), v, t: p[T] || 'Sem descrição', f: I >= 0 ? p[I] : ''}; }).filter(x => x.d && x.v);
   return {itens, saldo: null};
 }
+/* Desconto mensal de 2026: INSS (Portaria MPS/MF 13/2026) e IR na fonte (Leis 15.191 e 15.270/2025). */
+const INSS = [[1621, .075], [2902.84, .09], [4354.27, .12], [8475.55, .14]], c2 = v => Math.round(v * 100) / 100;
+function inssMes(s) { let q = 0, de = 0; for (const [ate, a] of INSS) { if (s > de) q += (Math.min(s, ate) - de) * a; de = ate; } return c2(q); }
+function irMes(s, ded = 0, dep = 0) {
+  const d = Math.max(607.2, ded + dep * 189.59), b = Math.max(0, s - d), [a, k] = b <= 2428.8 ? [0, 0] : b <= 2826.65 ? [.075, 182.16] : b <= 3751.05 ? [.15, 394.16] : b <= 4664.68 ? [.225, 675.49] : [.275, 908.73];
+  const cheio = Math.max(0, b * a - k), red = Math.min(cheio, s <= 5000 ? 312.89 : s <= 7350 ? Math.max(0, 978.62 - .133145 * s) : 0); return {ir: c2(cheio - red), cheio: c2(cheio), red: c2(red), base: c2(b)};
+}
+/* Simples Nacional: alíquota efetiva pela receita dos últimos 12 meses. */
+const SN = {ate: [180e3, 360e3, 720e3, 18e5, 36e5, 48e5], I: [[.04, 0], [.073, 5940], [.095, 13860], [.107, 22500], [.143, 87300], [.19, 378e3]], II: [[.045, 0], [.078, 5940], [.1, 13860], [.112, 22500], [.147, 85500], [.3, 72e4]], III: [[.06, 0], [.112, 9360], [.135, 17640], [.16, 35640], [.21, 125640], [.33, 648e3]], IV: [[.045, 0], [.09, 8100], [.102, 12420], [.14, 39780], [.22, 183780], [.33, 828e3]], V: [[.155, 0], [.18, 4500], [.195, 9900], [.205, 17100], [.23, 62100], [.305, 54e4]]};
+function simples(anexo, rbt, mes, folha = 0, ano = 2026) {
+  const fr = rbt > 0 ? folha / rbt : 0, an = anexo === 'V' && fr >= .28 ? 'III' : anexo, i = SN.ate.findIndex(l => rbt <= l); if (i < 0) return {fora: 1, an, fr}; let [a, k] = SN[an][i]; if (i === 5 && ano >= 2027) a -= .001;
+  const ef = rbt > 0 ? Math.max(0, (rbt * a - k) / rbt) : a; return {an, fr, ef, das: c2(mes * ef), faixa: i + 1, sub: rbt > 36e5};
+}
 /* Boleto: confere os dígitos e lê valor e vencimento. 47 números é de banco; 48 é conta de luz, água, imposto. */
 const mod10 = s => { let q = 0; [...s].reverse().forEach((c, i) => { const n = +c * (i % 2 ? 1 : 2); q += n > 9 ? n - 9 : n; }); return (10 - q % 10) % 10; };
 const soma11 = s => { let q = 0, p = 2; for (const c of [...s].reverse()) { q += +c * p; p = p === 9 ? 2 : p + 1; } return q % 11; };
@@ -151,4 +164,4 @@ function lerBoleto(txt, hj = new Date()) {
   return null;
 }
 const acharBoleto = t => { for (const r of [/\d{5}[. ]?\d{5}\s*\d{5}[. ]?\d{6}\s*\d{5}[. ]?\d{6}\s*\d\s*\d{14}/g, /8\d{10}[- ]?\d\s*\d{11}[- ]?\d\s*\d{11}[- ]?\d\s*\d{11}[- ]?\d/g]) for (const m of String(t).match(r) || []) { const b = lerBoleto(m); if (b) return b.lin; } return ''; };
-if (typeof module !== 'undefined') module.exports = {lerBoleto, acharBoleto, mod10, soma11, percentual, projetaCarteira, projeta, limpa, digest, R, irAnual, folgaSemIr, mei, rende, numero, lerOfx, lerCsv, limiteMei, tabela};
+if (typeof module !== 'undefined') module.exports = {inssMes, irMes, simples, lerBoleto, acharBoleto, mod10, soma11, percentual, projetaCarteira, projeta, limpa, digest, R, irAnual, folgaSemIr, mei, rende, numero, lerOfx, lerCsv, limiteMei, tabela};
