@@ -1,7 +1,7 @@
 {
- "v": 29,
- "nome": "3.16",
- "texto": "Puxar agora do banco: conserto do envio do pedido ao banco no Android, trata o limite de 1x por hora e mostra o motivo se falhar. Tirei o puxar-automatico que gastava esse limite.",
- "arquivo": "Contrilho-3.16.apk",
- "sha": "d79f2913bc76065b8d95c9980ba1193bec11944ef32d3fb4b461cf6fe8febc9c"
+ "v": 30,
+ "nome": "3.17",
+ "texto": "Correção: a digital deixa de ser acionada sozinha ao abrir (vira um toque), para não travar a abertura em alguns aparelhos. A senha abre sempre.",
+ "arquivo": "Contrilho-3.17.apk",
+ "sha": "0a9fc99a944bca459f68b9528a04c729d61c533fb13896248a1e402f1cfb0721"
 }
