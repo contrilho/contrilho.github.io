@@ -1,7 +1,7 @@
 {
- "v": 33,
- "nome": "3.20",
- "texto": "Deixei claro que a Pluggy atualiza uma vez por dia, com uma barrinha '1 de 1 hoje' mostrando a última e a próxima atualização. Removi o 'Puxar agora', que a Pluggy não permite em contas do Meu Pluggy grátis.",
- "arquivo": "Contrilho-3.20.apk",
- "sha": "668993c3ac75c5370b154789210bc3c7fff0688ed9e4a2560ef6b5aa25f118d4"
+ "v": 34,
+ "nome": "3.21",
+ "texto": "Troca de 'celular' por 'aparelho' nos textos, já que o app também roda no navegador (Chrome/computador).",
+ "arquivo": "Contrilho-3.21.apk",
+ "sha": "d1719a0506e8ed4564208c52395f78e8901141ce8b92c0800973a1bc37a94891"
 }
